@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  },
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --outfile=dist/play.js",
+    "start": "python3 -m http.server 8753 --bind 127.0.0.1 --directory dist"
+  },
+  "type": "module"
+}

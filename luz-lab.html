@@ -1,0 +1,10 @@
+<style>
+#lightLab{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:4px;padding:4px;border:1px solid #fff2;background:#101719ed;border-radius:12px;white-space:nowrap}
+#lightLab button{font:650 13px system-ui;color:#eee6d9;padding:10px 14px;border-radius:8px}
+#lightLab[data-mode=a] button:first-child,#lightLab[data-mode=b] button:nth-child(2),#lightLab[data-mode=c] button:nth-child(3){color:#231c16;background:#ffb77f}
+#lightLab button:last-child{color:#abd9ca}
+body:has(#lightLab[data-mode]) :is(#hud,#guide,#marker,#welcome){display:none}
+@media(max-width:540px){#lightLab button{padding:9px 7px;font-size:12px}}
+</style>
+<div id="lightLab"><button>A · Actual</button><button>B · Tarde</button><button>C · Tejidos</button><button>▶ Jugar</button></div>
+<button id="detalleLab" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101719ed;color:#ffe4c5;border-radius:12px;z-index:5;font:600 13px system-ui">Ver calle</button>

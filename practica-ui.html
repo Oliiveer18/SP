@@ -1,0 +1,29 @@
+<style>
+[data-practica] #world{touch-action:none;user-select:none;-webkit-touch-callout:none}
+[data-practica] :is(#rack,#note,#reset,#inventory,#cash){display:none!important}
+[data-practica] #guide{bottom:12px;min-width:0;width:max-content;padding:6px 12px;border-radius:20px;background:#101818c9}
+[data-practica] #objective{font:600 12px system-ui}
+#rounds{color:#ffbc83;font:700 13px system-ui;white-space:nowrap}
+#rotate,#welcome{display:none}
+@media(pointer:coarse) and (orientation:portrait){
+ #rotate{display:grid;place-content:center;position:fixed;inset:0;background:#111917;color:#ffd2aa;z-index:20;text-align:center;font:700 20px system-ui}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ html:not(.started) #welcome{display:flex;position:fixed;inset:auto 0 15% 0;justify-content:space-around;pointer-events:none;color:#fff4e3;text-shadow:0 2px 6px black;font:600 13px system-ui;text-align:center}
+ #welcome div{background:#121c1cbf;padding:10px 15px;border-radius:10px;line-height:1.55}
+}
+</style>
+<div id="rotate">Gira el móvil para jugar<br>en horizontal</div>
+<div id="welcome"><div>Arrastra para moverte<br>Toca para agacharte</div><div>Toca para disparar · Mantén para apuntar<br>Desliza hacia abajo para recargar</div></div>
+<button hidden id="restartRound" style="position:fixed;z-index:5;left:50%;top:18%;transform:translateX(-50%);background:#ffb47d;color:#181917;border-radius:20px">Repetir encuentro</button>
+<style>
+#cambiarActor{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:4;font:600 12px system-ui;color:#fff4e3;background:#101818c9;border-radius:20px;padding:8px 13px;text-decoration:none}
+@media(pointer:coarse){.started #cambiarActor{display:none}}
+</style>
+
+<style>
+.conMando #welcome,.conMando #cambiarActor{display:none!important}
+.conMando #rounds::after{content:"  ·  Mando";color:#bee9c3;font-size:11px}
+#fps{z-index:5;pointer-events:none}
+@media(pointer:coarse){#hud{top:8px;left:max(12px,env(safe-area-inset-left));padding:7px;gap:10px}#guide{bottom:max(5px,env(safe-area-inset-bottom))}}
+</style>
