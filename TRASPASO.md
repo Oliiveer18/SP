@@ -7,7 +7,7 @@
 1. Lee esta página y «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas antiguas son historial. Consulta [LEEME.md](LEEME.md) para controles.
 2. Desde la raíz usa Node 22 o 24, npm y Python 3. Con una copia nueva instala con `npm ci`. Ejecuta `npm run taller` y luego `npm run estudio`. Si ya hay servidor, reutiliza el puerto 8753.
 3. Comprueba [Oli](http://127.0.0.1:8753/piel.html) y [Nico](http://127.0.0.1:8753/piel.html?nico). 01 conserva la última base aprobada. 02 es Volumen, provisional. Se percibió poca diferencia en las dos pruebas de piel. Se decidió seguir, sin aprobación definitiva de la piel ni otra ronda ahora.
-4. Revisar [tejidos de Oli](http://127.0.0.1:8753/tejidos.html) y [de Nico](http://127.0.0.1:8753/tejidos.html?nico). La comparación ya está hecha. Fuentes en `estudio/tejidos.js` y `estudio/tejidos.py`. Prueba con `node estudio/prueba-tejidos.mjs` tras regenerar el taller. Esperar valoración antes de pasar al oro.
+4. Revisar [tejidos de Oli](http://127.0.0.1:8753/tejidos.html) y [de Nico](http://127.0.0.1:8753/tejidos.html?nico). El visor abre en Espalda, 01 con las mangas anteriores y 02 con la sisa corregida en estudio/sisa.js. Revisar cada cambio en ambos personajes y desde atrás. Comprobar agarres de Nico antes de integrar el ajuste de posición de brazos. Fuentes en `estudio/tejidos.js` y `estudio/tejidos.py`. Prueba con `node estudio/prueba-tejidos.mjs` tras regenerar el taller. Esperar valoración antes de pasar al oro.
 
 ## Orden acordado
 
