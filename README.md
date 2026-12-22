@@ -2,7 +2,7 @@
 
 Prototipo web 3D en Three.js. [Jugar la práctica](https://raw.githack.com/Oliiveer18/SP/main/index.html) · [Controles](LEEME.md) · [Continuar el desarrollo](TRASPASO.md) · [Plan de juego](ROADMAP.md)
 
-**Siguiente entrega — materiales de ropa de Oli y Nico, fase 4.2.** El taller conserva los cambios de personajes pendientes de integrar. La práctica funciona por separado.
+**En revisión — materiales de ropa de Oli y Nico, fase 4.2.** El taller conserva los cambios de personajes pendientes de integrar. La práctica funciona por separado.
 
 ## Arranque
 
@@ -14,7 +14,7 @@ npm run verificar
 npm run estudio
 ```
 
-Abrir [Oli](http://127.0.0.1:8753/piel.html) o [Nico](http://127.0.0.1:8753/piel.html?nico). Para regenerar solo los comparadores usar `npm run taller`. En otra terminal ejecutar `npm start` y abrir [práctica](http://127.0.0.1:8751/practica.html). Para jugar sin instalar, abrir el archivo autónomo `index.html` de SP.
+Abrir [Oli](http://127.0.0.1:8753/tejidos.html) o [Nico](http://127.0.0.1:8753/tejidos.html?nico). Para regenerar solo los comparadores usar `npm run taller`. En otra terminal ejecutar `npm start` y abrir [práctica](http://127.0.0.1:8751/practica.html). Para jugar sin instalar, abrir el archivo autónomo `index.html` de SP.
 
 ## Publicación
 

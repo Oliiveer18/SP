@@ -1,13 +1,13 @@
 # La 13 · Santa Palma (Dominion)
 
-**22 diciembre 2026 · Próxima tarea — fase 4.2, materiales de ropa.** El objetivo es terminar el proceso de personajes, incorporar a Oli y Nico a la partida y después continuar el resto del juego. No reiniciar el diseño. Trabajar en español y mostrar cada mejora en el visor antes de pasar a la siguiente.
+**22 diciembre 2026 · Fase 4.2 en revisión, materiales de ropa.** El objetivo es terminar el proceso de personajes, incorporar a Oli y Nico a la partida y después continuar el resto del juego. No reiniciar el diseño. Trabajar en español y mostrar cada mejora en el visor antes de pasar a la siguiente.
 
 ## Primera sesión tras el traspaso
 
 1. Lee esta página y «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas antiguas son historial. Consulta [LEEME.md](LEEME.md) para controles.
 2. Desde la raíz usa Node 22 o 24, npm y Python 3. Con una copia nueva instala con `npm ci`. Ejecuta `npm run taller` y luego `npm run estudio`. Si ya hay servidor, reutiliza el puerto 8753.
 3. Comprueba [Oli](http://127.0.0.1:8753/piel.html) y [Nico](http://127.0.0.1:8753/piel.html?nico). 01 conserva la última base aprobada. 02 es Volumen, provisional. Se percibió poca diferencia en las dos pruebas de piel. Se decidió seguir, sin aprobación definitiva de la piel ni otra ronda ahora.
-4. Prepara una comparación de **material del tejido** a media distancia y cuerpo entero. Usa dos copias del mismo personaje actualizado de `estudio/pelo.py`, con idéntica piel, cámara, pose, luz y resolución. Aísla el cambio de algodón de Oli y chaqueta de Nico. Busca trama fina estable, caída, contraste de costuras y sombras de contacto sin bandas negras ni brillo de goma. Revisa frente, perfil, espalda, codos y axilas al caminar y correr. Muestra ambos con luz de estudio y lateral. No sobrescribas la comparativa de piel.
+4. Revisar [tejidos de Oli](http://127.0.0.1:8753/tejidos.html) y [de Nico](http://127.0.0.1:8753/tejidos.html?nico). La comparación ya está hecha. Fuentes en `estudio/tejidos.js` y `estudio/tejidos.py`. Prueba con `node estudio/prueba-tejidos.mjs` tras regenerar el taller. Esperar valoración antes de pasar al oro.
 
 ## Orden acordado
 
@@ -37,4 +37,4 @@ Se reconstruyeron juego y taller en una copia separada, con el banco de audio pr
 
 **Mensaje para continuar**
 
-> Retoma La 13 en la fase 4.2. Lee TRASPASO.md y «Dónde retomar» en ROADMAP.md. Continúa con los materiales de ropa de Oli y Nico sobre la base aprobada hasta 3.3. Mantén la piel provisional. Haz una comparativa real en el visor y enséñamela antes de pasar al oro. Quiero terminar las fases, integrar a ambos en la partida y después seguir con el juego.
+> Retoma La 13 en la fase 4.2. Lee TRASPASO.md y «Dónde retomar» en ROADMAP.md. Continúa con los materiales de ropa de Oli y Nico sobre la base aprobada hasta 3.3. Mantén la piel provisional. Revisa la comparativa de tejidos ya preparada y enséñamela antes de pasar al oro. Quiero terminar las fases, integrar a ambos en la partida y después seguir con el juego.

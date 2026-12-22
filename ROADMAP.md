@@ -4,6 +4,8 @@
 
 ## Dónde retomar
 
+**4.2 · Tejidos en revisión.** Comparar tejidos.html y tejidos.html?nico. Dos copias de la fase 3.3 con la misma piel. A la derecha, punto de algodón en Oli y sarga en Nico, sombra de contacto y pliegues laterales simulados por material. Revisados en WebGL con dos luces y movimiento. Trama refinada tras detectar cuadrícula. Pendientes aprobación y medición móvil. No se ha modificado la partida. Siguiente fase tras aprobación, oro y cadena.
+
 **22 dic · Continuidad.** Abrir [TRASPASO.md](TRASPASO.md). Siguiente fase 4.2, materiales de ropa sobre los personajes aprobados hasta 3.3. Las dos variantes de piel parecieron casi iguales al usuario. Volumen sigue provisional. Continuar con tejidos, oro, cristales, tatuajes y animación, integrar a los dos en el juego y solo después retomar el resto del plan. SP ahora incluye las fuentes de desarrollo y la práctica en la raíz, sin originales privados. La indicación del 21 de publicar solo el HTML queda sustituida.
 
 ## Registro de revisiones anteriores

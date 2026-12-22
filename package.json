@@ -7,9 +7,9 @@
     "build": "python3 barrio-build.py && python3 reparto-build.py && python3 visor-build.py",
     "start": "python3 -m http.server 8751 --bind 127.0.0.1 --directory dist",
     "test": "node prueba-paso.mjs && node prueba-patrimonio.mjs && node prueba-pcf.mjs && node prueba-poses.mjs && node prueba-ropa.mjs && node prueba-restos.mjs && node prueba-gesto.mjs && node prueba-entrada.mjs",
-    "taller": "python3 estudio/piel-fase4.py",
+    "taller": "python3 estudio/piel-fase4.py && python3 estudio/tejidos.py",
     "estudio": "python3 -m http.server 8753 --bind 127.0.0.1 --directory estudio/web",
-    "verificar": "npm run build && npm run taller && npm test && node prueba-mando.mjs && node estudio/prueba-piel.mjs",
+    "verificar": "npm run build && npm run taller && npm test && node prueba-mando.mjs && node estudio/prueba-piel.mjs && node estudio/prueba-tejidos.mjs",
     "publicar:local": "python3 barrio-build.py && python3 publicar-practica.py"
   },
   "type": "module"
