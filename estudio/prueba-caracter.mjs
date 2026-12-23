@@ -61,6 +61,18 @@ for(const crear of [nicoReal,retrato]){
   }
   assert(hueco<1e-5,'la sisa se abre')
  }
+ // Al parar, la cabeza se para con el cuerpo. Los gestos llegan después.
+ {
+  const s=crear(),n=caracter(crear(),oli),dif=[]
+  for(let i=0;i<60*11;i++){
+   const t=i*dt,v=t<8?1:0
+   s.pose(dt,v,t);n.pose(dt,v,t)
+   if(t>9.3)dif.push(n.m.head.rotation.x-s.m.head.rotation.x)
+  }
+  const vaiven=Math.max(...dif)-Math.min(...dif)
+  console.log(crear.name,'vaivén de cabeza al parar',vaiven.toFixed(4))
+  assert(vaiven<.012,'la cabeza sigue moviéndose al parar')
+ }
  // La partida puede apagarlo por completo.
  y.m.caracter=0
  for(let i=0;i<240;i++){x.pose(dt,0,75+i*dt);y.pose(dt,0,75+i*dt)}

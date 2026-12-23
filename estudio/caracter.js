@@ -16,7 +16,7 @@ export function caracter(actor,oli){
  const {m}=actor,{hips,torso,head,limbs}=m,base=actor.pose
  const pies=limbs.map(()=>({pos:vec(),rot:cuat()})),brazo=limbs.find(l=>l.s===-1)
  const previo={arm:cuat(),fore:cuat(),hand:cuat()}
- let peso=1,calma=1,vel=0,muelle=0,impulso=0
+ let peso=1,calma=1,parado=0,alza=0,vel=0,muelle=0,impulso=0
  m.caracter=1
  function guardarPies(){
   limbs.forEach(({thigh,knee,foot},i)=>{
@@ -61,6 +61,9 @@ export function caracter(actor,oli){
   const salida=base(dt,quiere,t,...resto)
   peso+=(m.caracter-peso)*(1-exp(-dt*9))
   calma+=(1-m.motion-calma)*(1-exp(-dt*6))
+  // Segundos desde que se detuvo. Los gestos esperan a que el cuerpo se asiente.
+  if(m.motion<.02)parado+=dt
+  else if(calma<.02)parado=0
   const k=peso,sereno=calma*k,w=m.motion,r=m.running,quieto=(1-w)*k,anda=w*(1-r)*k,c=m.poseTime,fase=m.stepPhase
   // Inercia al arrancar y frenar. El cuerpo se pasa un poco y vuelve.
   const antes=vel
@@ -72,7 +75,7 @@ export function caracter(actor,oli){
   guardarPies()
   if(oli){
    // Reposo. El peso descansa en una pierna y cambia de lado sin prisa.
-   const lado=tanh(3.2*sin(c*.43+.9)),ritmo=sereno*ss(sin(c*.31-.4),-.25,.35)
+   const lado=tanh(3.2*sin(c*.43+.9)),ritmo=sereno*gesto(parado,30,12,1.6,5.5,1.8)
    const golpe=(.5+.5*sin(c*9.2))**2
    hips.position.x=lerp(hips.position.x,.1*lado,quieto)
    hips.position.y-=quieto*(.05+.014*golpe*ritmo)
@@ -81,7 +84,7 @@ export function caracter(actor,oli){
    torso.rotation.z+=sereno*(-.118*lado)
    torso.rotation.x-=.035*sereno
    head.rotation.z+=sereno*.06*lado
-   head.rotation.x+=ritmo*(.062*golpe-.02)
+   head.rotation.x+=ritmo*(.04*golpe-.013)
    // Marcha con vaivén. Hombros sueltos, cabeza que acompaña y brazos con retraso.
    hips.rotation.z+=anda*.03*sin(fase-.21)
    hips.position.x-=anda*.03*sin(fase-.18)
@@ -103,7 +106,10 @@ export function caracter(actor,oli){
    head.rotation.x-=.31*reloj
    brazo.arm.rotation.x+=.48*reloj;brazo.arm.rotation.z+=.067*reloj
    brazo.fore.rotation.x+=1.42*reloj;brazo.fore.rotation.z-=.4*reloj
-   const sube=sereno**3*gesto(c,17,5.2,.75,.75,.85),toque=sereno*gesto(c,17,5.95,.16,.1,.4)
+   // Si echa a andar a mitad del gesto, la mano baja sin prisa.
+   const meta=m.motion<.3?gesto(parado,30,4,.75,.75,.85):0
+   alza+=T.MathUtils.clamp(meta-alza,-2.1*dt,2.1*dt)
+   const sube=alza*k,toque=sereno*gesto(parado,30,4.75,.16,.1,.4)
    head.rotation.x+=.09*sube-.13*toque
    head.rotation.z-=.05*sube
    gafas(sube)
@@ -121,12 +127,12 @@ export function caracter(actor,oli){
    torso.rotation.z*=1-.6*sereno
    head.rotation.x+=.055*sereno
    // Primero giran los ojos y la cabeza. El torso acompaña después.
-   const calle=t0=>gesto(c+t0,CICLO,.8,.42,1.5,.6)-gesto(c+t0,CICLO,8.6,.42,1.1,.6)
+   const atento=ss(parado,.7,1.6),calle=t0=>atento*(gesto(c+t0,CICLO,.8,.42,1.5,.6)-gesto(c+t0,CICLO,8.6,.42,1.1,.6))
    head.rotation.y+=sereno*.36*calle(0)
    torso.rotation.y+=sereno*.085*calle(-.22)
    for(const {iris} of head.userData.eyes)iris.position.x=T.MathUtils.clamp(iris.position.x+sereno*.013*(calle(.16)-.55*calle(0)),-.022,.022)
    // Suelta el cuello y los hombros.
-   const u=((c-10.8)%(2*CICLO)+2*CICLO)%(2*CICLO),suelta=sereno*ss(u,0,.35)*(1-ss(u,1.75,2.2)),vuelta=u*PI/1.1
+   const u=((c-10.8)%(2*CICLO)+2*CICLO)%(2*CICLO),suelta=sereno*atento*ss(u,0,.35)*(1-ss(u,1.75,2.2)),vuelta=u*PI/1.1
    head.rotation.z+=suelta*.2*sin(vuelta)
    head.rotation.x+=suelta*.09*(1-cos(vuelta))
    torso.rotation.z-=suelta*.045*sin(vuelta-.4)
