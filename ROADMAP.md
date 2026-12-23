@@ -8,6 +8,8 @@
 
 ## Historial del taller
 
+**4.2 · Segunda revisión de sisas.** Pendiente de aprobación. Fondo de la axila más alto en Nico y Oli, porque la manga asomaba tras el puño con el brazo atrás. Cinta de Oli recogida bajo el rollo de la capucha. Piel oculta del hombro reducida para que no atraviese la manga. Solo cambia el lado 02. Comprobado en WebGL de escritorio en marcha, carrera y giro, con dos luces, desde espalda, torso y perfil. Falta medir en móvil y comprobar agarres al integrar.
+
 **4.2 · Sisas en revisión.** tejidos.html y ?nico abren en Espalda. Ambas versiones usan el tejido nuevo. La derecha sustituye los paneles laterales por mangas con contorno anclado al torso. Nico separa los brazos 0,078 unidades por lado. Comprobar agarres al integrar. Prueba de continuidad en estudio/prueba-sisa.mjs y revisión visual de ambos. Pendiente aprobación. En adelante verificar cada arreglo en los dos personajes.
 
 **4.2 · Tejidos en revisión.** Comparar tejidos.html y tejidos.html?nico. Dos copias de la fase 3.3 con la misma piel. A la derecha, punto de algodón en Oli y sarga en Nico, sombra de contacto y pliegues laterales simulados por material. Revisados en WebGL con dos luces y movimiento. Trama refinada tras detectar cuadrícula. Pendientes aprobación y medición móvil. No se ha modificado la partida. Siguiente fase tras aprobación, oro y cadena.

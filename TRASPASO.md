@@ -13,6 +13,7 @@
 ## Qué cambió y dónde
 
 - [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.
+- En `sisa.js`, `FONDO` fija la altura de la axila, `meterCinta` guarda la cinta de Oli bajo la capucha y `recogerPiel` reduce la piel tapada del hombro. Las pruebas no detectan esos tres fallos. Revisarlos de cerca con el brazo atrás.
 - Tras recompilar, ejecutar `node estudio/prueba-tejidos.mjs` y `node estudio/prueba-sisa.mjs`. Esta última mide la separación en cuatro uniones durante 180 fotogramas por personaje. No comprueba intersecciones visuales ni agarres. Si cambia la topología, revisar los anillos y los pesos de huesos antes de ajustar los umbrales.
 - Antes de integrar, verificar que las manos siguen en contacto con KX-45 y VÝPER-9 al apuntar, disparar, agacharse y recargar. Comparar marcha y carrera con cambios de dirección. Mantener el coste por fotograma y la resolución de referencia.
 

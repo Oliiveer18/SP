@@ -2,9 +2,42 @@ import * as T from 'three'
 
 // Sustituir dos paneles de la espalda y pecho por las copas de las mangas.
 // Ambas superficies comparten el contorno en el espacio del torso.
+// Altura del fondo de la axila. Con el brazo atrás, un fondo bajo asoma tras el puño.
+const FONDO=.45
+
+// La cinta cruza el hombro bajo el rollo de la capucha. Solo se mueve el tramo superior.
+function meterCinta(torso){
+ const {smoothstep}=T.MathUtils
+ for(const o of torso.children){
+  if(!o.isMesh||o.userData.kind!=='base')continue
+  const p=o.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+   if(x>-.44||y<1.5)continue
+   const k=smoothstep(z,-.46,-.3)*(1-smoothstep(z,.12,.44))
+   p.setXYZ(i,x+.2*k,y-.06*k,z)
+  }
+  p.needsUpdate=true
+ }
+}
+
+// La piel del hombro queda siempre bajo la manga. Se recoge para que no la atraviese.
+function recogerPiel(arm){
+ arm.traverse(o=>{
+  if(!o.isSkinnedMesh||o.skeleton.bones.length!==17)return
+  const p=o.geometry.attributes.position
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i),k=T.MathUtils.smoothstep(y,.86,1.1)
+   if(k)p.setXYZ(i,p.getX(i)*(1-.45*k),y-.14*k,p.getZ(i)*(1-.45*k))
+  }
+  p.needsUpdate=true
+ })
+}
+
 export function coser(actor,oli){
  const {torso,limbs}=actor.m
  const cuerpo=torso.children.find(o=>o.userData.kind==='shell')
+ if(oli)meterCinta(torso)
  const g=cuerpo.geometry,p=g.attributes.position
  const n=oli?48:44,base=oli?7:8
  if(Math.abs(p.getY(base*n)-(oli?1.11:1.15))>.001)throw Error('Patrón del cuerpo incompatible')
@@ -39,13 +72,13 @@ export function coser(actor,oli){
    const start=first*32+i%32
    if(!seam.some(pair=>pair[1]===k)){
     const side=p.getX(k)
-    p.setXYZ(k,side*.4+s*(.64+.071*u)*.6,p.getY(k)*.23+(1.47+.277*u)*.77,p.getZ(k)*.32+.68*.394*z)
+    p.setXYZ(k,side*.4+s*(.64+.071*u)*.6,p.getY(k)*.23+(1.47+.277*u*(u<0?FONDO:1))*.77,p.getZ(k)*.32+.68*.394*z)
    }
    const end=new T.Vector3().fromBufferAttribute(p,k).sub(arm.position)
    const a=new T.Vector3().fromBufferAttribute(v,start)
    const outer=(u+1)*.5
    const b=a.clone(); b.y+=.042+.335*outer
-   const c=new T.Vector3(s*((oli?1.085:1.065)-.47*(1-outer)-Math.abs(arm.position.x)),.224-.52*(1-outer),z*(oli?.52:.495))
+   const c=new T.Vector3(s*((oli?1.085:1.065)-.47*(1-outer)-Math.abs(arm.position.x)),.224-.4*(1-outer),z*(oli?.52:.495))
    const curve=new T.CubicBezierCurve3(a,b,c,end)
    for(let r=first+1;r<=last;r++){
     const f=(r-first)/(last-first),m=r*32+i%32
@@ -80,6 +113,7 @@ export function coser(actor,oli){
   geo.computeVertexNormals()
   geo.computeBoundingSphere()
   if(!oli)arm.position.x+=s*.078
+  recogerPiel(arm)
   costuras.push({manga,seam})
  }
  const idx=g.index.array,keep=[]
