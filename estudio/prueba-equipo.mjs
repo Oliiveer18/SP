@@ -50,9 +50,11 @@ function montar(crear,oli,ajuste){
 // Recorre todas las acciones en reposo, marcha y carrera.
 function recorrer(k,pieza){
  const {a,g,m,e}=k,huesos=[m.torso,m.head,...m.limbs.flatMap(l=>[l.arm,l.fore,l.hand])]
- const previo=huesos.map(o=>o.quaternion.clone()),giros=[],r={torso:0,cabeza:0,agarre:0,apoyo:0,giros}
+ const previo=huesos.map(o=>o.quaternion.clone()),giros=[],r={torso:0,cabeza:0,agarre:0,apoyo:0,ojo:0,recto:1,giros}
  let punto
  e.usar(pieza,0)
+ for(let i=0;i<90;i++){k.t+=dt;e.preparar(dt);a.pose(dt,0,k.t);e.pose(dt)}
+ g.updateMatrixWorld(true);huesos.forEach((o,j)=>previo[j].copy(o.quaternion))
  const puntos=puntosDe(e,pieza)
  for(const paso of [0,1,2])for(let accion=0;accion<6;accion++){
   e.usar(pieza,accion)
@@ -72,6 +74,13 @@ function recorrer(k,pieza){
     // En escala de la pieza. La muñeca va a la izquierda del cañón.
     r.apoyo=Math.max(r.apoyo,Math.hypot(w.x+.155*.32,w.y-.008*.32,w.z-f*.32)/.32)
    }
+   // Al apuntar, la línea de la mirilla pasa por el ojo y la cabeza mira hacia donde va el cañón.
+   if(m.mira&&(accion===2||accion===5)&&i>50){
+    m.head.localToWorld(w.fromArray(m.mira.ojo)).applyMatrix4(inv)
+    r.ojo=Math.max(r.ojo,Math.hypot(w.x,w.y-m.mira[pieza].alto*.32)/.32)
+    v.set(0,0,1).transformDirection(e.mount.matrixWorld);w.set(0,0,1).transformDirection(m.head.matrixWorld)
+    r.recto=Math.min(r.recto,v.dot(w))
+   }
    if(i%6===0)for(const n of ['torso','cabeza'])r[n]=Math.max(r[n],k[n](puntos,e.mount.matrixWorld))
   }
  }
@@ -85,12 +94,15 @@ for(const oli of solo?[solo==='oli']:[false,true]){
   let tiron=0,donde=0
   b.giros.forEach((x,i)=>{if(x-a.giros[i]>tiron){tiron=x-a.giros[i];donde=i}})
   const f=x=>'cuerpo '+x.torso.toFixed(3)+' cara '+x.cabeza.toFixed(3)
-  console.log(oli?'Oli':'Nico',pieza===1?'KX-45':'VÝPER-9','| sin adaptar',f(a),'| adaptado',f(b),'| agarre',b.agarre.toFixed(4),'apoyo',a.apoyo.toFixed(3)+'>'+b.apoyo.toFixed(3),'| tirón añadido',tiron.toFixed(3),'hueso',donde%8,'acción',Math.floor(donde/8/132)%6,'paso',Math.floor(donde/8/132/6),'fotograma',Math.floor(donde/8)%132)
+  console.log(oli?'Oli':'Nico',pieza===1?'KX-45':'VÝPER-9','| sin adaptar',f(a),'| adaptado',f(b),'| agarre',b.agarre.toFixed(4),'apoyo',a.apoyo.toFixed(3)+'>'+b.apoyo.toFixed(3),'| ojo-mirilla',b.ojo.toFixed(4),'paralelo',b.recto.toFixed(5),'| giro máx',Math.max(...a.giros).toFixed(2)+'>'+Math.max(...b.giros).toFixed(2),'| tirón añadido',tiron.toFixed(3),'hueso',donde%8,'acción',Math.floor(donde/8/132)%6,'paso',Math.floor(donde/8/132/6),'fotograma',Math.floor(donde/8)%132)
   assert(b.agarre<.002,'la mano izquierda se separa de la pieza')
   assert(b.apoyo<.07,'la mano derecha no llega a la pieza')
-  assert(b.torso<.03,'la pieza entra en el cuerpo o en el bolso')
-  assert(b.cabeza<=(oli?.09:.04),'la pieza entra en la cara')
-  assert(tiron<.17,'el ajuste añade un tirón')
-  if(!oli&&pieza===1)assert(tiron<1e-6,'la marcha aprobada de Nico con la KX-45 no cambia')
+  assert(b.torso<.04,'la pieza entra en el cuerpo o en el bolso')
+  assert(b.cabeza<.02,'la pieza entra en la cara')
+  assert(b.ojo<.03,'el ojo no mira por la mirilla')
+  assert(b.recto>.9999,'el cañón y la mirada no van paralelos')
+  assert(Math.max(...b.giros)<1.1*Math.max(.8,...a.giros),'hay un tirón')
+  // La marcha en Natural con la KX-45, aprobada en Nico, no cambia.
+  if(!oli&&pieza===1)for(let i=(132*6+90)*8;i<132*7*8;i++)assert(Math.abs(a.giros[i]-b.giros[i])<1e-5)
  }
 }

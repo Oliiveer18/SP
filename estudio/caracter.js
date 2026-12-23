@@ -143,6 +143,27 @@ export function caracter(actor,oli){
     fore.rotation.x-=.1*sereno+.12*suelta
    }
   }
+  // Alerta. Rodillas flexionadas, un pie adelantado y una mirada que barre la calle con pausas.
+  // Primero van los ojos, luego la cabeza y al final el torso, que arrastra la pieza.
+  const v=m.alerta||0
+  if(v>.001){
+   const cada=oli?7.4:6,lento=oli?.55:.34
+   const barre=d=>gesto(c+d,cada,.4,lento,1.25,lento+.15)-gesto(c+d,cada,.4+cada/2,lento,1.05,lento+.15)
+   const giro=barre(0)*(1-.45*w),cola=barre(-.28)*(1-.45*w)
+   limbs.forEach(({s,contact},i)=>{
+    const x=s*.07*v*(1-w),z=-s*(oli?.17:.1)*v*(1-w)
+    pies[i].pos.x+=x;pies[i].pos.z+=z;contact.position.x+=x;contact.position.z+=z
+   })
+   hips.position.y-=v*(oli?.13:.2)*(1-.4*r)
+   hips.rotation.y+=v*(oli?.12:0)*(1-w)
+   torso.rotation.x+=v*(oli?.02:.13)
+   torso.rotation.y+=v*((oli?.2:.05)+.2*cola)
+   torso.rotation.z*=1-.6*v
+   head.rotation.y+=v*((oli?-.3:-.05)+.42*giro)
+   head.rotation.x+=v*(oli?-.03:-.04)
+   head.rotation.z+=v*(oli?.06:0)
+   for(const {iris} of head.userData.eyes)iris.position.x=T.MathUtils.clamp(iris.position.x+v*.02*(barre(.2)-.4*giro),-.024,.024)
+  }
   const baja=m.agachado||0
   hips.position.y-=.79*baja;hips.position.z-=.23*baja
   torso.rotation.x+=.29*baja;head.rotation.x-=.22*baja

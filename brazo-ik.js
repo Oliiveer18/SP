@@ -1,6 +1,6 @@
 import {Vector3,Quaternion,MathUtils} from 'three'
 const down=new Vector3(0,-1,0),dir=new Vector3(),pole=new Vector3(),elbow=new Vector3(),tmp=new Vector3()
-const joint=new Quaternion(),mix=MathUtils.lerp,curl=[.87,1,1,.91]
+const joint=new Quaternion(),hinge=new Quaternion(),mix=MathUtils.lerp,curl=[.87,1,1,.91]
 // Flexión en el plano XZ, conservando el giro longitudinal del antebrazo.
 const maxSwing=Math.sin(41*Math.PI/180),minTwist=Math.cos(41*Math.PI/180)
 function limitWrist(q){
@@ -32,6 +32,8 @@ export function solve(l,target,rotation,width,grip=1,blendPole=0,poleZ=width>1?1
  }
  arm.quaternion.setFromUnitVectors(down,tmp.copy(elbow).normalize())
  joint.setFromUnitVectors(down,tmp.copy(dir).multiplyScalar(d).sub(elbow).normalize())
+ // Con l.bisagra el codo dobla desde el brazo. Evita el giro del antebrazo al subir la mano.
+ if(l.bisagra>0)joint.slerp(hinge.setFromUnitVectors(elbow.normalize(),tmp).multiply(arm.quaternion),l.bisagra)
  fore.quaternion.copy(arm.quaternion).invert().multiply(joint)
  hand.quaternion.copy(joint).invert().multiply(rotation)
  limitWrist(hand.quaternion)

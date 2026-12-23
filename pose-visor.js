@@ -14,7 +14,9 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
  const long=index===2,phase=m.stepPhase||0,t=m.poseTime||0,motion=m.motion||0,run=m.running||0
  const f=raise*raise*(3-2*raise),u=draw*draw*(3-2*draw)
  // La postura cambia la expresión corporal sin alterar el ciclo de los pies.
- const alert=alertness*(1-f)*(1-u)*(1-charge),focus=intensity*f
+ // Con guardia propia, la alerta es una postura a dos manos. Sin ella, la común.
+ const guardia=m.guardia?.[index],vigila=guardia?MathUtils.smootherstep(alertness*(1-f)*(1-u)*(1-charge),0,1):0
+ const alert=guardia?0:alertness*(1-f)*(1-u)*(1-charge),focus=intensity*f
  const inspect=pista(cycle,'mirada')
 
  const scan=sin(t*1.72+.38*sin(t*.71))
@@ -63,6 +65,11 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
  const ry=long?-.87+.18*f+.033*swing:-.21*(1-f)+.12*f+.068*swing*weight+.19*blend
  const rz=-.185*accent+charge*(long?.34:-.48)+.09*pulse+(long?-.14:.08)*(1-f)+.052*swing*weight-.24*blend-.03*lift
  orientation.setFromEuler(euler.set(rx,ry,rz,'YXZ'))
+ if(vigila>0){
+  pos.lerp(tmp.fromArray(guardia.pos),vigila)
+  pos.y+=vigila*(.012*breath+.018*step);pos.x+=vigila*.02*swing
+  orientation.slerp(bend.setFromEuler(euler.set(...guardia.giro,'YXZ')),vigila)
+ }
  // Separar el volumen posterior del pecho antes de resolver los dos brazos.
  if(long){
   const z=tmp.set(0,0,1).applyQuaternion(bend.copy(orientation).invert())
@@ -70,11 +77,13 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
   const gap=.56+back-pos.z
   pos.z+=.5*(gap+Math.sqrt(gap*gap+.0004))
  }
+ if(m.mira&&f>0)mirar(m,index,f,lift,breath,swing)
  // La malla y ambos contactos comparten la misma transformación en todo el ciclo.
  // Resolver primero el brazo que fija la transformación final del objeto.
  const transfer=pista(cycle,'apoyo')
  for(let k=limbs.length-1;k>=0;k--){
   const l=limbs[k]
+  if(m.mira)l.bisagra=l.s<0&&!long?1-charge:Math.max(f,vigila)
   if(l.s<0&&!long){
    l.arm.rotation.z-=.135+.011*f
    l.arm.rotation.x=mix(l.arm.rotation.x,-.54+.13*swing,.75*f)
@@ -91,8 +100,11 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
     animateCarry(m,l,cycle,false,transfer,charge)
     continue
    }
-   if(f>.00001){
-    const influence=MathUtils.smoothstep(f,0,.62)
+   const sujeta=1-(1-f)*(1-vigila)
+   if(sujeta>.00001){
+    // En guardia la mano de apoyo entra más despacio que al apuntar.
+    const calma=vigila/(vigila+f)
+    const influence=MathUtils.smoothstep(sujeta,0,mix(.62,1,calma))
     joint.multiplyQuaternions(l.arm.quaternion,l.fore.quaternion)
     const home=tmp.copy(l.fore.position).applyQuaternion(l.arm.quaternion).add(l.arm.position)
     home.add(dir.copy(l.hand.position).applyQuaternion(joint))
@@ -106,8 +118,8 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
     const saved=m.freeArm??=[new Quaternion(),new Quaternion(),new Quaternion()]
     saved[0].copy(l.arm.quaternion);saved[1].copy(l.fore.quaternion);saved[2].copy(l.hand.quaternion)
     solve(l,wrist,q,1.52,influence)
-    separarBrazo(m,l)
-    const relax=1-MathUtils.smoothstep(influence,0,.45)
+    separarBrazo(m,l,undefined,undefined,vigila)
+    const relax=1-MathUtils.smoothstep(influence,0,mix(.45,1,calma))
     l.arm.quaternion.slerp(saved[0],relax)
     l.fore.quaternion.slerp(saved[1],relax)
     l.hand.quaternion.slerp(saved[2],relax)
@@ -128,7 +140,7 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
    animateCarry(m,l,cycle,true,transfer,charge)
    continue
   }
-  const ease=long?0:(1-f)*(1-u)*(1-charge)
+  const ease=long?0:(1-f)*(1-u)*(1-charge)*(1-vigila)
   solve(l,wrist,q,long?(left?2.45:1.55):.51,1,charge)
   if(ease>0){
    // La marcha nace del hombro y sigue el mismo compás que el brazo libre.
@@ -155,6 +167,40 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
  mount.matrix.multiplyMatrices(torso.matrixWorld,matrix)
  mount.matrixWorldNeedsUpdate=true
  mount.updateMatrixWorld(true)
+}
+
+// Apuntar por la mirilla. El cañón sigue el frente del personaje aunque el torso se mueva,
+// la cabeza se alinea con él y la pieza sube hasta la línea exacta del ojo.
+// m.mira: ojo en el espacio de la cabeza, inclina, y por pieza alto de la mirilla, lejos, torso y cuello.
+const frente=new Quaternion(),cabeza=new Quaternion(),ojo=new Vector3(),sitio=new Vector3()
+function mirar(m,index,f,lift,breath,swing){
+ const {torso,head,hips}=m,a=m.mira,p=a[index]
+ torso.rotation.y=mix(torso.rotation.y,p.torso,f)
+ // El tronco se yergue lo justo para que los dos brazos lleguen a la altura del ojo.
+ torso.rotation.x=mix(torso.rotation.x,Math.min(torso.rotation.x,.17),f);torso.rotation.z*=1-.6*f
+ frente.copy(hips.quaternion).multiply(torso.quaternion).invert()
+ cabeza.copy(frente).multiply(bend.setFromEuler(euler.set(-.012*lift,0,a.inclina)))
+ head.quaternion.slerp(cabeza,f)
+ const base=m.cuello??=head.position.clone()
+ head.position.copy(base);head.position.y-=p.cuello*f
+ ojo.fromArray(a.ojo).multiply(head.scale).applyQuaternion(cabeza).add(head.position)
+ // El balanceo mueve la mirilla sin separarla del ojo.
+ sitio.set(.004*swing,-p.alto+.004*breath+.03*lift,p.lejos-.07*lift).applyQuaternion(frente).add(ojo)
+ // Si un brazo no llega, bajan juntas la cabeza y la pieza. El ojo no pierde la mirilla.
+ for(let n=0;n<3;n++)for(const l of m.limbs){
+  const izq=l.s>0,corta=index===1
+  tmp.set(izq?.145:corta?-.164:-.155,izq?.012:corta?-.055:.008,izq?-.245:corta?-.18:.16-(m.apoyo||0)).applyQuaternion(frente).add(sitio)
+  dir.subVectors(l.arm.position,tmp)
+  const d=dir.length(),sobra=d-.965*(l.fore.position.length()+l.hand.position.length())
+  if(sobra>0){dir.multiplyScalar(sobra/d);sitio.add(dir);head.position.addScaledVector(dir,f)}
+ }
+ pos.lerp(sitio,f)
+ orientation.slerp(bend.copy(frente).multiply(tmpRotation.setFromEuler(euler.set(-lift*(index===2?.05:.11),0,0))),f)
+ // Las pupilas van a la mirilla y el otro ojo se entorna.
+ for(const {eye,iris,s} of head.userData.eyes||[]){
+  iris.position.x*=1-f;iris.position.y*=1-f
+  if(s<0)eye.scale.y*=1-.5*f
+ }
 }
 
 // Un solo recorrido visual para el brazo y el objeto. Espacio local del torso.
