@@ -12,6 +12,15 @@ export function libertad(c){
   const g=c.createLinearGradient(x,y,X,Y)
   values.forEach((v,i)=>g.addColorStop(i/(values.length-1),tone(v)));return g
  }
+ // Banda de goma. Curva = abombamiento hacia un lado.
+ function elastico(x,y0,y1,w,curva){
+  const lado=d=>'M'+(x+d)+' '+y0+'Q'+(x+d+2*curva)+' '+((y0+y1)/2)+' '+(x+d)+' '+y1
+  c.save();c.lineCap='butt'
+  path(lado(0),null,w+9,0)
+  path(lado(0),null,w,236)
+  path(lado(-w*.2),null,2.6,70);path(lado(w*.16),null,1.8,120)
+  c.restore()
+ }
  c.lineJoin='round';c.lineCap='round'
  c.fillStyle='black';c.fillRect(0,0,512,1024)
  // Aureola grabada y siete rayos
@@ -70,15 +79,45 @@ export function libertad(c){
   c.fillStyle=tone(208);c.font='bold 64px Georgia';c.fillText('100',0,21)
   c.restore()
  }
- // Fajo cilíndrico, canto de papel y banda central
- c.save();c.translate(257,857);c.rotate(.29);c.scale(-1,.79)
- path('M-107 -126Q-10 -139 106 -107Q217 -15 114 130L-115 117Z',gradient(0,-120,0,122,166,19,81,39,201),7)
- for(let j=0;j<19;j++)path('M-87 '+(-104+j*11)+'q130 -7 219 9',null,2,125)
- path('M-4 -124Q81 -10 -3 123L44 124Q120 -5 43 -118Z',24,6,194)
- for(let i=0;i<5;i++){
-  c.beginPath();c.ellipse(-100,-3,88-i*11,122-i*14,0,0,2*Math.PI)
-  c.fillStyle=tone(i===4?194:39+i*15);c.fill();c.strokeStyle=tone(191);c.lineWidth=4;c.stroke()
+ // Goma elástica del fajo de billetes
+ c.save();c.translate(256,669);c.rotate(-.07)
+ elastico(74,-80,72,24,5)
+ c.restore()
+ // Fajo enrollado. Ocupa el dorso completo, de la muñeca a los nudillos.
+ c.save();c.translate(256,862);c.rotate(-.045)
+ path('M-196 -108Q-60 -131 150 -124L150 124Q-60 131 -196 112Q-238 70 -238 0Q-238 -70 -196 -108Z',gradient(0,-126,0,126,150,26,8,8,40,176),7)
+ for(let k=0;k<25;k++){
+  const y=-108+k*9,borde=Math.abs(y)/108
+  path('M'+(-222+34*borde**3)+' '+y+'Q-60 '+(y*1.13)+' 88 '+(y*1.08),null,1.6,70+80*borde)
  }
+ // Papel limpio para la pirámide
+ const claro=c.createRadialGradient(-52,0,40,-52,0,112)
+ claro.addColorStop(0,'rgba(0,0,0,1)');claro.addColorStop(.72,'rgba(0,0,0,.92)');claro.addColorStop(1,'rgba(0,0,0,0)')
+ c.fillStyle=claro;c.fillRect(-164,-108,224,216)
+ elastico(-168,-119,119,30,-13)
+ // Canto en espiral
+ c.beginPath();c.ellipse(150,0,84,124,0,0,2*Math.PI);c.fillStyle=tone(30);c.fill();c.strokeStyle=tone(238);c.lineWidth=7;c.stroke()
+ for(let k=1;k<8;k++){
+  c.beginPath();c.ellipse(150+k*.8,0,84-k*9.2,124-k*13.6,0,0,2*Math.PI)
+  c.fillStyle=tone(k===7?225:24+k*13);c.fill();c.strokeStyle=tone(205);c.lineWidth=3.4;c.stroke()
+ }
+ // Pirámide truncada con hiladas de piedra y el ojo en la cúspide
+ c.save();c.translate(-52,6)
+ for(let k=0;k<25;k++){
+  c.save();c.translate(0,-54);c.rotate((k-12)*.158)
+  path('M-1.8 -40L0 -'+(k%2?51:60)+'L1.8 -40Z',215);c.restore()
+ }
+ path('M-29 -21H29L76 84H-76Z',26,6)
+ path('M29 -21L76 84H40L13 -21Z',150)
+ for(let k=1;k<6;k++){
+  const y=-21+k*17.5,w=29+k*7.83
+  path('M'+-w+' '+y+'H'+w,null,3,225)
+  for(let n=-3;n<=3;n++){const x=(n+(k%2?.5:0))*23;if(Math.abs(x)<w-9)path('M'+x+' '+(y-16)+'V'+y,null,2.6,205)}
+ }
+ path('M0 -91L32 -30H-32Z',0,6)
+ path('M-20 -47Q0 -68 20 -47Q0 -31 -20 -47Z',0,4.5)
+ circle(0,-48,8,240);circle(2.6,-50.5,2.4,0)
+ c.restore()
  c.restore()
  for(const d of ['M215 315C217 363 190 418 203 453S217 514 198 552L202 619Q213 658 200 684','M303 312Q305 368 317 413L305 469Q284 497 299 536L287 604Q294 639 281 654','M194 461Q177 501 186 516L174 570']){
   path(d,null,10,'rgb(100,133,0)');path(d,null,5,'rgb(56,247,0)')

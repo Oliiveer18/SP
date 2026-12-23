@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {catalogo,crearTinta} from './web/tatuajes/catalogo.js'
+import {libertad as libertadAnterior} from './web/tatuajes/libertad-anterior.js'
 
 // Tinta curada bajo la piel. Un solo dibujo por personaje, sin copia en espejo ni deformación.
 function tinta(base,mapa){
@@ -23,24 +24,25 @@ function tinta(base,mapa){
  }
  return mat
 }
-export function tatuajes(actor,oli){
+export function tatuajes(actor,oli,anterior=false){
  const {hand}=actor.m.limbs.find(l=>l.s===1)
  const piel=hand.children.find(o=>o.isSkinnedMesh)
  if(!piel)throw Error('Falta la piel del brazo')
- const p=piel.geometry.attributes.position,v=[]
+ const {position:p,normal}=piel.geometry.attributes,v=[]
  const {smoothstep,lerp}=T.MathUtils
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   if(oli){
-   // Antebrazo envuelto y dorso de la mano plano, igual que la colocación aprobada.
+   // Antebrazo envuelto y dorso de la mano plano, hasta los nudillos.
    const dorso=1-smoothstep(y,-.09,.105)
+   // En la mano se descartan los pliegues de canto, donde el dibujo se estiraría.
    const u=lerp(Math.atan2(z,x)/1.45,z/.229,dorso)
-   v.push(.5-.5*u,.29+y*(y<0?1.03:.91),smoothstep(x,-.012,.067))
+   v.push(.5-.5*u,.29+y*(y<0?(anterior?1.03:.88):.91),smoothstep(x,-.012,.067)*lerp(1,smoothstep(normal.getX(i),.02,.3),dorso))
   }else v.push(.5-(Math.atan2(z,x)-.41)/3.12,(y-.068)/.85,smoothstep(x+.43*z,-.02,.054))
  }
  piel.geometry=piel.geometry.clone()
  piel.geometry.setAttribute('tinta45',new T.Float32BufferAttribute(v,3))
- const mapa=crearTinta(T,catalogo[oli?0:1])
+ const mapa=crearTinta(T,oli&&anterior?{dibujar:libertadAnterior}:catalogo[oli?0:1])
  mapa.anisotropy=8
  piel.material=tinta(piel.material,mapa)
  return {piel,mapa}
