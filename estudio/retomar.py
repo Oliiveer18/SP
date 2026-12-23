@@ -6,7 +6,7 @@ import errno
 
 def main():
     web = Path(__file__).resolve().parent / "web"
-    for file in ("piel-completa.html", "piel-completa.js"):
+    for file in ("animacion.html", "animacion.js"):
         if not (web / file).is_file():
             raise SystemExit("Falta el taller compilado. Ejecuta npm run taller.")
     handler = partial(SimpleHTTPRequestHandler, directory=str(web))
@@ -17,7 +17,7 @@ def main():
             raise
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     with server:
-        url = f"http://127.0.0.1:{server.server_port}/piel-completa.html"
+        url = f"http://127.0.0.1:{server.server_port}/animacion.html"
         print(f"Nico  {url}?nico\nOli   {url}\nCtrl+C para cerrar el taller.", flush=True)
         try:
             server.serve_forever()
