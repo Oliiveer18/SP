@@ -1,13 +1,20 @@
 # La 13 · Santa Palma (Dominion)
 
-**22 diciembre 2026 · Fase 4.2 en revisión, materiales de ropa.** El objetivo es terminar el proceso de personajes, incorporar a Oli y Nico a la partida y después continuar el resto del juego. No reiniciar el diseño. Trabajar en español y mostrar cada mejora en el visor antes de pasar a la siguiente.
+**23 de diciembre de 2026 · Fase 4.2 pendiente de aprobación.** La última petición visual fue corregir la sensación de varias capas entre espalda, mangas y axilas. El cambio está hecho para Nico y Oli en el taller. No hay aprobación todavía. No reiniciar el diseño ni sustituir la partida.
 
-## Primera sesión tras el traspaso
+## Primeros cinco minutos
 
-1. Lee esta página y «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas antiguas son historial. Consulta [LEEME.md](LEEME.md) para controles.
-2. Desde la raíz usa Node 22 o 24, npm y Python 3. Con una copia nueva instala con `npm ci`. Ejecuta `npm run taller` y luego `npm run estudio`. Si ya hay servidor, reutiliza el puerto 8753.
-3. Comprueba [Oli](http://127.0.0.1:8753/piel.html) y [Nico](http://127.0.0.1:8753/piel.html?nico). 01 conserva la última base aprobada. 02 es Volumen, provisional. Se percibió poca diferencia en las dos pruebas de piel. Se decidió seguir, sin aprobación definitiva de la piel ni otra ronda ahora.
-4. Revisar [tejidos de Oli](http://127.0.0.1:8753/tejidos.html) y [de Nico](http://127.0.0.1:8753/tejidos.html?nico). El visor abre en Espalda, 01 con las mangas anteriores y 02 con la sisa corregida en estudio/sisa.js. Revisar cada cambio en ambos personajes y desde atrás. Comprobar agarres de Nico antes de integrar el ajuste de posición de brazos. Fuentes en `estudio/tejidos.js` y `estudio/tejidos.py`. Prueba con `node estudio/prueba-tejidos.mjs` tras regenerar el taller. Esperar valoración antes de pasar al oro.
+1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.
+2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Tejidos · La 13» y la etiqueta derecha «02 Sisa».
+3. Mostrar primero [Nico de espaldas](http://127.0.0.1:8754/tejidos.html?nico) y luego [Oli](http://127.0.0.1:8754/tejidos.html). Ambos lados llevan el mismo tejido y la piel aprobada hasta 3.3. La única diferencia buscada es el ajuste de la sisa. La propuesta de piel Volumen sigue provisional y se ve aparte en `piel.html`.
+4. Comprobar en ambos reposo, marcha, carrera y giro, desde espalda, torso y perfil, con ambas luces. Revisar huecos, capas, hombros cuadrados y bordes oscuros. En Oli revisar también el paso de la cinta bajo la capucha. Mostrar el resultado real y hablar en español, breve y directo.
+5. Si hay observaciones, ajustar la sisa y repetir la revisión en ambos. Si el usuario aprueba, conservar 02 como referencia e iniciar 4.3, oro y joyería. Revisar siempre al otro personaje, aunque solo se mencione uno.
+
+## Qué cambió y dónde
+
+- [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.
+- Tras recompilar, ejecutar `node estudio/prueba-tejidos.mjs` y `node estudio/prueba-sisa.mjs`. Esta última mide la separación en cuatro uniones durante 180 fotogramas por personaje. No comprueba intersecciones visuales ni agarres. Si cambia la topología, revisar los anillos y los pesos de huesos antes de ajustar los umbrales.
+- Antes de integrar, verificar que las manos siguen en contacto con KX-45 y VÝPER-9 al apuntar, disparar, agacharse y recargar. Comparar marcha y carrera con cambios de dirección. Mantener el coste por fotograma y la resolución de referencia.
 
 ## Orden acordado
 
@@ -31,10 +38,12 @@
 - Validar en Mac Retina a igual resolución y calidad, Windows y móvil horizontal de referencia iPhone 14 Pro. Probar ratón, teclado, gestos y DualSense físico. Medir tiempos de fotograma y FPS reales, sin confundir coste de CPU de una pose con FPS.
 - Actualizar este documento y el roadmap después de cada aprobación. SP es público. Revisar los archivos antes de subirlos. Excluir originales, capturas, rutas privadas, credenciales y cachés. No reemplazar el juego por una prueba de taller.
 
-## Comprobación del 22 de diciembre
+## Validación y límites
 
-Se reconstruyeron juego y taller en una copia separada, con el banco de audio procesado y sin el archivo fotográfico del tatuaje. Pasaron los ocho módulos de `npm test`, el mando simulado y la comprobación de materiales de ambos personajes. El HTML autónomo reconstruido coincidió byte a byte con la compilación local del juego. En el visor local se revisaron las dos propuestas de piel con luz de estudio y lateral. No se ha medido el rendimiento físico del móvil ni se ha probado el mando físico en esta revisión.
+El 23 de diciembre se instaló una copia limpia de la base ca7de97 con Node 24.16.0, npm 11.13.0 y Python 3.14.5. Pasaron los ocho módulos de juego, el mando simulado y las tres comprobaciones de piel, tejidos y sisas. El HTML de práctica reconstruido coincidió byte a byte con index.html. También se probó el nuevo comando de reanudación y se verificó la entrega de HTML y JS para ambos enlaces locales.
 
-**Mensaje para continuar**
+La última revisión visual en el navegador fue el 22 de diciembre. Las pruebas de escritorio no sustituyen la revisión visual ni las mediciones en iPhone 14 Pro, Mac Retina, Windows y DualSense físico. Quedan pendientes estas comprobaciones y la integración del taller en partida.
 
-> Retoma La 13 en la fase 4.2. Lee TRASPASO.md y «Dónde retomar» en ROADMAP.md. Continúa con los materiales de ropa de Oli y Nico sobre la base aprobada hasta 3.3. Mantén la piel provisional. Revisa la comparativa de tejidos ya preparada y enséñamela antes de pasar al oro. Quiero terminar las fases, integrar a ambos en la partida y después seguir con el juego.
+## Mensaje para continuar
+
+> Retoma La 13 en SP. Lee TRASPASO.md y «Dónde retomar» de ROADMAP.md. Arranca el taller con npm run retomar y enséñame la fase 4.2 desde atrás, primero Nico y luego Oli. Revisa ambos personajes en movimiento. Espera mi valoración antes de pasar al oro.

@@ -1,8 +1,12 @@
 # La 13 · Santa Palma — Roadmap de Dominion
 
-**Revisión del 22 de diciembre de 2026** · Proyecto web jugable en local · [Controles y ejecución](LEEME.md)
+**Revisión del 23 de diciembre de 2026** · Proyecto web jugable en local · [Controles y ejecución](LEEME.md)
 
 ## Dónde retomar
+
+**23 dic · Fase 4.2, decisión pendiente.** Leer [TRASPASO.md](TRASPASO.md) y ejecutar `npm run retomar` desde SP. Comparar Antes y Sisa en la vista Espalda de Nico y Oli. La propuesta de piel queda provisional. No avanzar a 4.3 hasta recibir valoración de las axilas. El taller y la práctica siguen separados.
+
+## Historial del taller
 
 **4.2 · Sisas en revisión.** tejidos.html y ?nico abren en Espalda. Ambas versiones usan el tejido nuevo. La derecha sustituye los paneles laterales por mangas con contorno anclado al torso. Nico separa los brazos 0,078 unidades por lado. Comprobar agarres al integrar. Prueba de continuidad en estudio/prueba-sisa.mjs y revisión visual de ambos. Pendiente aprobación. En adelante verificar cada arreglo en los dos personajes.
 

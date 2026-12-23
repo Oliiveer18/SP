@@ -2,19 +2,24 @@
 
 Prototipo web 3D en Three.js. [Jugar la práctica](https://raw.githack.com/Oliiveer18/SP/main/index.html) · [Controles](LEEME.md) · [Continuar el desarrollo](TRASPASO.md) · [Plan de juego](ROADMAP.md)
 
-**En revisión — materiales de ropa de Oli y Nico, fase 4.2.** El taller conserva los cambios de personajes pendientes de integrar. La práctica funciona por separado.
+**Fase 4.2 · Pendiente de decisión sobre las axilas.** La última revisión está en el taller. La práctica sigue separada. Ver [el punto exacto y los criterios de revisión](TRASPASO.md).
 
-## Arranque
+## Retomar el taller
 
-Instalar Node.js 22 o 24, npm y Python 3 disponible como `python3`. Desde la raíz ejecutar
+Desde la raíz de SP, con Node.js 22 o 24, npm y Python 3 disponible como `python3`, ejecutar `npm ci` en la primera instalación. Después basta un comando.
 
 ```sh
-npm ci
-npm run verificar
-npm run estudio
+npm run retomar
 ```
 
-Abrir [Oli](http://127.0.0.1:8753/tejidos.html) o [Nico](http://127.0.0.1:8753/tejidos.html?nico). Para regenerar solo los comparadores usar `npm run taller`. En otra terminal ejecutar `npm start` y abrir [práctica](http://127.0.0.1:8751/practica.html). Para jugar sin instalar, abrir el archivo autónomo `index.html` de SP.
+El comando reconstruye los comparadores y muestra dos enlaces locales para [Nico](http://127.0.0.1:8754/tejidos.html?nico) y [Oli](http://127.0.0.1:8754/tejidos.html). Si el puerto 8754 está ocupado, usar los enlaces que imprime la terminal. Comparar **01 Antes** y **02 Sisa** desde la espalda. Ctrl+C cierra el servidor.
+
+## Comprobar el juego
+
+- `npm run verificar` reconstruye juego y taller y ejecuta las pruebas.
+- `npm start` sirve la [práctica](http://127.0.0.1:8751/practica.html) y el [arsenal](http://127.0.0.1:8751/arsenal.html) una vez compilados.
+- `index.html` abre la práctica autónoma sin instalar dependencias. El taller requiere servidor.
+- `npm run estudio` sirve el taller ya compilado en 8753. No usarlo para reconstruir.
 
 ## Publicación
 
