@@ -6,13 +6,13 @@
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.
 2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Tatuajes · La 13» y la etiqueta derecha «02 Tatuajes».
-3. Mostrar [Nico](http://127.0.0.1:8754/tatuajes.html?nico) y luego [Oli](http://127.0.0.1:8754/tatuajes.html). Ambos lados llevan los cristales aprobados. Solo cambia el tatuaje de Oli. En Nico ambos lados son iguales, con la Pantera ya valorada. La piel Volumen sigue provisional en `piel.html`.
+3. Mostrar [Nico](http://127.0.0.1:8754/tatuajes.html?nico) y luego [Oli](http://127.0.0.1:8754/tatuajes.html). Ambos lados llevan los cristales aprobados. Solo cambian los tatuajes de Oli, mano y cuello. En Nico ambos lados son iguales, con la Pantera ya valorada. La piel Volumen sigue provisional en `piel.html`.
 4. Revisar antebrazo y mano con ambas luces, también al correr. Mostrar el resultado real y hablar en español, breve y directo.
 5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, decidir la piel 4.1 con el conjunto e iniciar 5, animación. Revisar siempre al otro personaje, aunque solo se mencione uno.
 
 ## Qué cambió y dónde
 
-- [Tatuajes](estudio/tatuajes.js) se aplica al final. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. El relleno ahumado sigue el tatuaje real y se deshace antes de los dedos. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
+- [Tatuajes](estudio/tatuajes.js) se aplica al final. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. Los remates de los nudillos siguen el tatuaje real: unidos al fajo, sombreados y en punta, nunca negro sólido. La V roja del cuello se proyecta sobre la piel en reposo y conserva el material del corte de pelo; su sitio es estrecho, entre mandíbula y capucha. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
 - [Cristales](estudio/cristales.js) se aplica después del oro. Mantener las lentes en z=0, porque el brillo de los ojos queda justo delante. Prueba en `node estudio/prueba-cristales.mjs`.
 - [Oro](estudio/oro.js) se aplica después de tejidos y sisa. [Su generador](estudio/oro.py) crea la comparativa y `node estudio/prueba-oro.mjs` comprueba que las piezas no se desplazan.
 - [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.

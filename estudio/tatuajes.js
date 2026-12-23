@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {catalogo,crearTinta} from './web/tatuajes/catalogo.js'
 import {libertad as libertadAnterior} from './web/tatuajes/libertad-anterior.js'
+import {vRoja} from './web/tatuajes/v-roja.js'
 
 // Tinta curada bajo la piel. Un solo dibujo por personaje, sin copia en espejo ni deformación.
 function tinta(base,mapa){
@@ -17,12 +18,41 @@ function tinta(base,mapa){
    negro=clamp(mix(trazo.r,negro,.55)+.07*difuso.r,0.,1.)*vTinta.z;
    float rojo=clamp(trazo.g*1.05+.06*difuso.g,0.,1.)*vTinta.z;
    vec3 piel=diffuseColor.rgb;
-   vec3 grafito=vec3(.006,.010,.013)+piel*.03;
+   vec3 grafito=vec3(.006,.013,.021)+piel*.025;
    diffuseColor.rgb=mix(piel,grafito,.97*negro);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.008,.014)+piel*.04,.9*rojo);
   `)
  }
  return mat
+}
+// V roja del cuello. Se proyecta sobre la piel en reposo y se mueve con ella.
+function cuello(actor){
+ let piel
+ actor.root.traverse(o=>{if(o.name==='Rostro y cuello')piel=o})
+ if(!piel)throw Error('Falta la piel del cuello')
+ const canvas=document.createElement('canvas')
+ canvas.width=780;canvas.height=1140
+ const c=canvas.getContext('2d');c.scale(1.5,1.5);vRoja(c)
+ const mapa=new T.CanvasTexture(canvas);mapa.colorSpace=T.NoColorSpace;mapa.anisotropy=8
+ const previo=piel.material,mat=previo.clone()
+ mat.customProgramCacheKey=()=>previo.customProgramCacheKey()+'-v45'
+ mat.onBeforeCompile=(shader,renderer)=>{
+  previo.onBeforeCompile(shader,renderer)
+  shader.uniforms.mapaV={value:mapa}
+  shader.vertexShader='varying vec3 pielV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n pielV=position;')
+  shader.fragmentShader='uniform sampler2D mapaV; varying vec3 pielV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   {
+    // Lado izquierdo, hacia delante. Escala igual en ambos ejes.
+    float giroV=atan(pielV.x,pielV.z)-.62;
+    vec2 uvV=vec2(.5+giroV*.122/.0684,(pielV.y+.0945)/.1);
+    float radioV=length(pielV.xz);
+    float zonaV=step(0.,uvV.x)*step(uvV.x,1.)*step(0.,uvV.y)*step(uvV.y,1.)*(1.-smoothstep(.16,.185,radioV));
+    float rojoV=texture2D(mapaV,uvV,-.5).r*zonaV;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.008,.018)+diffuseColor.rgb*.05,clamp(rojoV*1.06,0.,.95));
+   }`)
+ }
+ piel.material=mat
+ return {pielCuello:piel,mapaV:mapa}
 }
 export function tatuajes(actor,oli,anterior=false){
  const {hand}=actor.m.limbs.find(l=>l.s===1)
@@ -35,11 +65,11 @@ export function tatuajes(actor,oli,anterior=false){
   if(oli){
    // Antebrazo envuelto y dorso de la mano plano, hasta los nudillos. La estatua abraza el brazo.
    // En la mano se descartan los pliegues de canto, donde el dibujo se estiraría.
-   const dorso=1-smoothstep(y,-.09,.105),vuelta=anterior?1.45:1.66
-   const u=lerp(Math.atan2(z,x)/vuelta,z/.229,dorso)
+   const dorso=1-smoothstep(y,-.09,.105)
+   const u=lerp(Math.atan2(z,x)/1.66,z/.229,dorso)
    const mano=smoothstep(x,-.012,.067)*smoothstep(normal.getX(i),.02,.3)
-   const brazo=anterior?smoothstep(x,-.012,.067):smoothstep(x,-.07,.0)
-   v.push(.5-.5*u,.29+y*(y<0?(anterior?.88:.8):.91),lerp(brazo,mano,dorso))
+   const brazo=smoothstep(x,-.07,.0)
+   v.push(.5-.5*u,.29+y*(y<0?(anterior?.8:.72):.91),lerp(brazo,mano,dorso))
   }else v.push(.5-(Math.atan2(z,x)-.41)/3.12,(y-.068)/.85,smoothstep(x+.43*z,-.02,.054))
  }
  piel.geometry=piel.geometry.clone()
@@ -47,5 +77,5 @@ export function tatuajes(actor,oli,anterior=false){
  const mapa=crearTinta(T,oli&&anterior?{dibujar:libertadAnterior}:catalogo[oli?0:1])
  mapa.anisotropy=8
  piel.material=tinta(piel.material,mapa)
- return {piel,mapa}
+ return {piel,mapa,...(oli&&!anterior?cuello(actor):{})}
 }

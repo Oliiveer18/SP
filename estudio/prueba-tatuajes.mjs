@@ -16,8 +16,10 @@ for(const crear of [retrato,nicoReal]){
  tejidos(actor,oli);coser(actor,oli);oro(actor);cristales(actor)
  const antes=new Map()
  actor.root.traverse(o=>{if(o.isMesh)antes.set(o,[o.material,o.geometry])})
- const {piel,mapa}=tatuajes(actor,oli)
+ const {piel,mapa,pielCuello,mapaV}=tatuajes(actor,oli)
+ assert.equal(!!pielCuello,oli,'la V roja es solo de Oli')
  for(const [o,[mat,g]] of antes){
+  if(o===pielCuello){assert.equal(o.geometry,g);continue}
   if(o===piel){assert.notEqual(o.material,mat);assert.equal(o.geometry.attributes.position.count,g.attributes.position.count);continue}
   assert.equal(o.material,mat);assert.equal(o.geometry,g)
  }
@@ -39,6 +41,12 @@ for(const crear of [retrato,nicoReal]){
  piel.material.onBeforeCompile(shader)
  assert.equal(shader.uniforms.mapaTinta.value,mapa)
  assert(shader.fragmentShader.includes('mapaTinta,vTinta'))
+ if(oli){
+  const s={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'}
+  pielCuello.material.onBeforeCompile(s)
+  assert.equal(s.uniforms.mapaV.value,mapaV)
+  assert(s.uniforms.raiz&&s.fragmentShader.includes('densidad'),'la V no puede borrar el corte de pelo')
+ }
  for(const pace of [0,1,2])actor.pose(.016,pace,.5)
  console.log('OK ·',crear.name,'· tatuaje sobre',visibles,'vértices')
 }
