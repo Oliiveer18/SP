@@ -1,17 +1,18 @@
 # La 13 · Santa Palma (Dominion)
 
-**23 de diciembre de 2026 · Fase 4.3 pendiente de aprobación.** Las axilas (4.2) están aprobadas y 02 Sisa es la referencia. El oro está hecho para Nico y Oli en el taller. No reiniciar el diseño ni sustituir la partida.
+**23 de diciembre de 2026 · Fase 4.4 pendiente de aprobación.** Axilas (4.2) y oro (4.3) aprobados. Los cristales están hechos para Nico y Oli en el taller. No reiniciar el diseño ni sustituir la partida.
 
 ## Primeros cinco minutos
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.
-2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Oro · La 13» y la etiqueta derecha «02 Oro».
-3. Mostrar [Nico](http://127.0.0.1:8754/oro.html?nico) y luego [Oli](http://127.0.0.1:8754/oro.html). Ambos lados llevan la 4.2 aprobada. Solo cambia el metal. La piel Volumen sigue provisional en `piel.html`.
-4. Revisar cadena, medalla, pendientes, reloj, gafas, cordones y bolso con ambas luces. Mostrar el resultado real y hablar en español, breve y directo.
-5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, iniciar 4.4, cristales. Revisar siempre al otro personaje, aunque solo se mencione uno.
+2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Cristales · La 13» y la etiqueta derecha «02 Cristales».
+3. Mostrar [Nico](http://127.0.0.1:8754/cristales.html?nico) y luego [Oli](http://127.0.0.1:8754/cristales.html). Ambos lados llevan el oro aprobado. Solo cambian lentes, reloj y gema. La piel Volumen sigue provisional en `piel.html`.
+4. Revisar gafas, reloj y gema con ambas luces, de frente y de lado. Mostrar el resultado real y hablar en español, breve y directo.
+5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, iniciar 4.5, tatuajes. Revisar siempre al otro personaje, aunque solo se mencione uno.
 
 ## Qué cambió y dónde
 
+- [Cristales](estudio/cristales.js) se aplica después del oro. Mantener las lentes en z=0, porque el brillo de los ojos queda justo delante. Prueba en `node estudio/prueba-cristales.mjs`.
 - [Oro](estudio/oro.js) se aplica después de tejidos y sisa. [Su generador](estudio/oro.py) crea la comparativa y `node estudio/prueba-oro.mjs` comprueba que las piezas no se desplazan.
 - [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.
 - En `sisa.js`, `FONDO` fija la altura de la axila, `meterCinta` guarda la cinta de Oli bajo la capucha y `recogerPiel` reduce la piel tapada del hombro. Las pruebas no detectan esos tres fallos. Revisarlos de cerca con el brazo atrás.
@@ -48,4 +49,4 @@ La última revisión visual en el navegador fue el 22 de diciembre. Las pruebas 
 
 ## Mensaje para continuar
 
-> Retoma La 13 en SP. Lee TRASPASO.md y «Dónde retomar» de ROADMAP.md. Arranca el taller con npm run retomar y enséñame la fase 4.3, primero Nico y luego Oli. Espera mi valoración antes de pasar a los cristales.
+> Retoma La 13 en SP. Lee TRASPASO.md y «Dónde retomar» de ROADMAP.md. Arranca el taller con npm run retomar y enséñame la fase 4.4, primero Nico y luego Oli. Espera mi valoración antes de pasar a los tatuajes.

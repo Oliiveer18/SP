@@ -4,11 +4,13 @@
 
 ## Dónde retomar
 
-**23 dic · Fase 4.3, oro en revisión.** Axilas de Nico y Oli aprobadas por el usuario. Leer [TRASPASO.md](TRASPASO.md) y ejecutar `npm run retomar`. Comparar Antes y Oro en ambos. No avanzar a 4.4, cristales, hasta recibir valoración. La piel sigue provisional. El taller y la práctica siguen separados.
+**23 dic · Fase 4.4, cristales en revisión.** Axilas y oro aprobados por el usuario. Leer [TRASPASO.md](TRASPASO.md) y ejecutar `npm run retomar`. Comparar Antes y Cristales en ambos. No avanzar a 4.5, tatuajes, hasta recibir valoración. La piel sigue provisional. El taller y la práctica siguen separados.
 
 ## Historial del taller
 
-**4.3 · Oro en revisión.** `estudio/oro.js` cambia el metal de ambos con reflejos que dependen de la luz ambiental. En Nico, eslabones más gruesos con el mismo recorrido y medalla biselada con borde de perlas. En Oli solo cambia el material de gafas, cordones y bolso. Falta medir en móvil.
+**4.4 · Cristales en revisión.** `estudio/cristales.js` cambia las lentes de Oli, el cristal del reloj y la gema de la medalla de Nico, sin pasadas de transmisión. Las lentes siguen en su plano para no tapar el brillo de los ojos. La gema conserva el rombo. Falta medir en móvil.
+
+**4.3 · Oro.** Aprobado el 23 de diciembre. `estudio/oro.js` cambia el metal de ambos con reflejos que dependen de la luz ambiental. En Nico, eslabones más gruesos con el mismo recorrido y medalla biselada con borde de perlas. En Oli solo cambia el material de gafas, cordones y bolso. Falta medir en móvil.
 
 **4.2 · Segunda revisión de sisas.** Aprobada el 23 de diciembre. Fondo de la axila más alto en Nico y Oli, porque la manga asomaba tras el puño con el brazo atrás. Cinta de Oli recogida bajo el rollo de la capucha. Piel oculta del hombro reducida para que no atraviese la manga. Solo cambia el lado 02. Comprobado en WebGL de escritorio en marcha, carrera y giro, con dos luces, desde espalda, torso y perfil. Falta medir en móvil y comprobar agarres al integrar.
 
