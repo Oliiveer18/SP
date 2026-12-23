@@ -1,6 +1,6 @@
 """Piel definitiva sobre el conjunto aprobado, con ropa, oro, cristales y tatuajes."""
 from tatuajes import s,h,d,change,subprocess,hashlib,re
-s=change(s,"import {tatuajes} from './tatuajes.js'","import {tatuajes} from './tatuajes.js'\nimport {piel} from './piel-volumen.js'")
+s=change(s,"import {tatuajes} from './tatuajes.js'","import {tatuajes} from './tatuajes.js'\nimport {piel} from './piel-viva.js'")
 # Ambos lados llevan el mismo conjunto aprobado. Solo cambia la piel de la derecha.
 s=change(s,"""tatuajes(cast[0],!nico,true)
 tatuajes(cast[1],!nico)""","""for(const a of cast)tatuajes(a,!nico)

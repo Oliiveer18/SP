@@ -12,7 +12,7 @@
 
 ## Qué cambió y dónde
 
-- [Piel](estudio/piel-volumen.js), `piel(root,nico)`, se aplica la última, después de los tatuajes, y conserva la tinta y el corte de pelo. Prueba en `node estudio/prueba-piel.mjs`.
+- [Piel](estudio/piel-viva.js), `piel(root,rubor)`, sirve para cualquier personaje. `rubor` solo retira la mancha original de Nico. En una cabeza nueva, revisar las zonas del rostro. Se aplica la última, después de los tatuajes, y conserva la tinta y el corte de pelo. Prueba en `node estudio/prueba-piel.mjs`.
 - [Tatuajes](estudio/tatuajes.js) se aplica después de los cristales. **Oli lleva la estatua y la manga corta en el brazo derecho** (s=-1, `retrato(gafas,brazo)`), Nico la Pantera en el izquierdo. Si dos columnas usan medidas distintas en un shader, darles claves de caché distintas. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. Los remates de los nudillos siguen el tatuaje real: unidos al fajo, sombreados y en punta, nunca negro sólido. La V roja del cuello se proyecta sobre la piel en reposo y conserva el material del corte de pelo; su sitio es estrecho, entre mandíbula y capucha. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
 - [Cristales](estudio/cristales.js) se aplica después del oro. Mantener las lentes en z=0, porque el brillo de los ojos queda justo delante. Prueba en `node estudio/prueba-cristales.mjs`.
 - [Oro](estudio/oro.js) se aplica después de tejidos y sisa. [Su generador](estudio/oro.py) crea la comparativa y `node estudio/prueba-oro.mjs` comprueba que las piezas no se desplazan.

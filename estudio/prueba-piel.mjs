@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {piel} from './piel-volumen.js'
+import {piel} from './piel-viva.js'
 import {retrato} from './oli-fundido.js'
 import {nicoReal} from './nico-fundido.js'
 import {tatuajes} from './tatuajes.js'
@@ -8,34 +8,31 @@ const ctx=new Proxy({createImageData:(x,y)=>({data:new Uint8ClampedArray(x*y*4)}
 globalThis.Path2D=class{constructor(){return ctx}}
 globalThis.document={createElementNS:()=>ctx,createElement:()=>({getContext:()=>ctx})}
 for(const make of [nicoReal,retrato]){
- const a=make(),b=make()
- const head=o=>o.root.getObjectByName('Rostro y cuello')
- assert.notEqual(head(a).geometry,head(b).geometry)
+ const a=make(),b=make(),cabeza=o=>o.root.getObjectByName('Rostro y cuello')
+ const pieles=[]
+ b.root.traverse(o=>{if(o.isMesh&&o.material?.bumpMap&&o.material.bumpScale===.016)pieles.push(o)})
+ const antes=pieles.map(o=>Array.from(o.geometry.attributes.position.array))
+ assert(pieles.includes(cabeza(b))&&pieles.length>3)
  piel(b.root,make===nicoReal)
- assert.equal(head(a).material.roughness,.67)
- assert.equal(head(b).material.roughness,.76)
- let count=0
- b.root.traverse(o=>{
-  if(o.material?.bumpScale!==.008)return
+ assert.equal(cabeza(a).geometry.attributes.zonaPiel,undefined,'la piel no debe afectar a otra copia')
+ const mapas=new Set()
+ pieles.forEach((o,i)=>{
+  assert.deepEqual(Array.from(o.geometry.attributes.position.array),antes[i],'la forma aprobada no cambia')
+  const zona=o.geometry.attributes.zonaPiel.array
+  assert(zona.every(v=>Number.isFinite(v)&&v>=0&&v<=1.001))
+  assert(o.geometry.attributes.reposoPiel.array.every(Number.isFinite))
+  mapas.add(o.material.map)
   const shader={...T.ShaderLib.standard,uniforms:{}}
   o.material.onBeforeCompile(shader)
-  assert(shader.fragmentShader.includes('vec3 poro='))
-  assert(shader.fragmentShader.includes('float pielVisible='))
-  if(o===head(b))assert(shader.fragmentShader.includes('float densidad='))
-  assert(shader.fragmentShader.includes('float wrapSkin='))
-  assert(o.geometry.attributes.zonaPiel.array.every(Number.isFinite))
-  if(o===head(b)){
-   const m=o.geometry.attributes.zonaPiel
-   const c=o.geometry.attributes.color,prev=head(a).geometry.attributes.color
-   const values=Array.from({length:m.count},(_,i)=>m.getX(i))
-   const delta=Array.from({length:m.count},(_,i)=>c.getY(i)/prev.getY(i)-1)
-   console.log('Rugosidad',Math.min(...values),Math.max(...values),'Cambio verde',Math.min(...delta),Math.max(...delta))
-   assert(Math.min(...values)<.65 && Math.min(...delta)<-.20)
-  }
-  count++
+  for(const s of ['pesoP','bajoPiel','bordeP','directSpecular*vec3'])assert(shader.fragmentShader.includes(s),s)
+  // Un nombre declarado dos veces dejaría la cabeza sin dibujar.
+  const cuerpo=shader.fragmentShader.slice(shader.fragmentShader.indexOf('void main'))
+  const nombres=[...cuerpo.matchAll(/^\s*(?:float|vec[234]) (\w+)\s*=/gm)].map(m=>m[1])
+  assert.equal(nombres.filter(n=>/P$|^grano$|^densidad$/.test(n)&&nombres.filter(m=>m===n).length>1).length,0)
  })
- console.log(make.name,count)
- for(const o of [a,b])o.pose(.016,0,0)
+ assert.equal(mapas.size,1,'un solo mapa para toda la piel')
+ console.log(make.name,pieles.length,'pieles')
+ b.pose(.016,0,0)
 }
 // La piel definitiva se aplica después de la tinta y debe conservarla.
 const vacio=new Proxy({},{get:(o,k)=>k in o?o[k]:k==='createImageData'?(x,y)=>({data:new Uint8ClampedArray(x*y*4)}):()=>vacio,set:(o,k,v)=>(o[k]=v,true)})
@@ -47,7 +44,7 @@ for(const make of [nicoReal,retrato]){
  piel(actor.root,!oli)
  const compilar=o=>{const s={...T.ShaderLib.standard,uniforms:{}};o.material.onBeforeCompile(s);return s}
  const b=compilar(brazo)
- assert(b.uniforms.mapaTinta&&b.fragmentShader.includes('grafito')&&b.fragmentShader.includes('wrapSkin'))
+ assert(b.uniforms.mapaTinta&&b.fragmentShader.includes('grafito')&&b.fragmentShader.includes('bajoPiel'))
  assert.notEqual(brazo.material.customProgramCacheKey(),clave)
  if(oli){
   const c=compilar(pielCuello)
