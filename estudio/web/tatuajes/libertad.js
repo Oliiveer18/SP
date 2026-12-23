@@ -1,5 +1,7 @@
 // Máster en coordenadas 512 × 1024. R = tinta negra, G = carmín.
-export function libertad(c){
+// espejo: solo voltea los textos, para que se lean bien al reflejar el dibujo en el brazo derecho.
+export function libertad(c,espejo=false){
+ const texto=(t,x,y)=>{c.save();c.translate(x,y);if(espejo)c.scale(-1,1);c.fillText(t,0,0);c.restore()}
  const tone=n=>'rgb('+n+',0,0)'
  const path=(d,fill=0,w=0,stroke=238)=>{
   const p=new Path2D(d)
@@ -122,9 +124,9 @@ export function libertad(c){
   for(let i=-136;i<150;i+=6)path('M'+i+' -50l-17 99',null,2,111)
   for(const x of [-120,120]){
    circle(x,0,32,175);circle(x,0,27,42)
-   c.fillStyle=tone(222);c.textAlign='center';c.font='bold 34px Georgia';c.fillText('$',x,12)
+   c.fillStyle=tone(222);c.textAlign='center';c.font='bold 34px Georgia';texto('$',x,12)
   }
-  c.fillStyle=tone(208);c.font='bold 64px Georgia';c.fillText('100',0,21)
+  c.fillStyle=tone(208);c.font='bold 64px Georgia';texto('100',0,21)
   c.restore()
  }
  // Goma elástica del fajo de billetes

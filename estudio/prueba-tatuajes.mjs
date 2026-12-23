@@ -23,6 +23,13 @@ for(const crear of [retrato,nicoReal]){
   if(o===piel){assert.notEqual(o.material,mat);assert.equal(o.geometry.attributes.position.count,g.attributes.position.count);continue}
   assert.equal(o.material,mat);assert.equal(o.geometry,g)
  }
+ // Oli, brazo derecho con manga corta. Nico, brazo izquierdo.
+ const lado=oli?-1:1
+ assert.equal(actor.m.limbs.find(l=>l.hand===piel.parent).s,lado)
+ if(oli)for(const {arm,s} of actor.m.limbs){
+  const manga=arm.children.find(o=>o.isSkinnedMesh)
+  assert.equal(manga.geometry.attributes.position.getY(0)>-1,s===lado,'la manga larga taparía el tatuaje')
+ }
  const v=piel.geometry.attributes.tinta45
  let visibles=0
  const zona=[1,0,1,0]

@@ -57,7 +57,15 @@ def fundir(t):
  nose.geometry.computeVertexNormals()
  '''+t[b:]
  return change(t," const surface=new T.SkinnedMesh(geo,material('skin'))"," const surface=new T.SkinnedMesh(geo,material('skin'))\n"+(d/'degradado.js').read_text())
-bundle(fundir(oli),'estudio/oli-fundido.js')
+# El tatuaje y la manga remangada van en el brazo derecho, s=-1. Pasar brazo=1 recupera el lado antiguo.
+fundido=change(fundir(oli),'const rolled=s===1','const rolled=s===look.brazo')
+fundido=change(fundido,' if(s>0){\n  const ink=',' if(s===look.brazo){\n  const ink=')
+a=fundido.rindex('retrato(')
+b=fundido.index(')',a)
+fundido=fundido[:b]+',brazo=-1'+fundido[b:]
+a=fundido.index('...profiles[0],',b)
+fundido=fundido[:a]+'...profiles[0],brazo,'+fundido[a+len('...profiles[0],'):]
+bundle(fundido,'estudio/oli-fundido.js')
 bundle(fundir(n)+'\nconst outfits=inicial;export function nicoReal(){return create(profiles[0],0)}','estudio/nico-fundido.js')
 s=s[:s.index('const cast=[original()')]+"""import {retrato as corte} from './oli-pelo.js'
 import {nicoReal as previo} from './nico-pelo.js'

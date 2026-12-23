@@ -76,18 +76,44 @@ export function libertad(c){
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
  c.save();c.beginPath();c.rect(0,722,512,302);c.clip()
+ // Solo en los costados y la muñeca. Los nudillos llevan remates.
  for(let k=0;k<210;k++){
-  const ang=azar()*Math.PI*2,x=256+222*Math.cos(ang),y=850+112*Math.sin(ang)
-  humo(x+16*(azar()-.5),y+14*(azar()-.5),22+20*azar(),.2+.2*azar())
+  const ang=azar()*Math.PI*2,x=256+222*Math.cos(ang),y=836+100*Math.sin(ang),r=22+20*azar(),a=.2+.2*azar()
+  if(y<905)humo(x+12*(azar()-.5),y,r,a)
  }
- // Lenguas de sombra entre los nudillos
- for(let x=52;x<465;x+=9)humo(x,955+5*Math.sin(x*.07),27,.2)
- for(const [x,h] of [[70,14],[118,26],[168,14],[212,34],[262,18],[312,36],[362,16],[404,26],[446,12]])for(let k=0;k<7;k++)humo(x+10*(azar()-.5),957+k*h/7,31-k*2.4,.27-.02*k)
- // Punteado que disuelve el borde
- for(let k=0;k<4200;k++){
-  const ang=azar()*Math.PI*2,d=azar()**2.4
-  circle(256+(216+44*d)*Math.cos(ang),848+(108+34*d)*Math.sin(ang),.45+.5*azar(),120+70*azar())
+ for(let k=0;k<3000;k++){
+  const ang=azar()*Math.PI*2,d=azar()**2.4,y=836+(97+30*d)*Math.sin(ang)
+  if(y<915)circle(256+(216+44*d)*Math.cos(ang),y,.45+.5*azar(),120+70*azar())
  }
+ // Remates de los nudillos, como las colas de un rótulo. Arcos amplios de piel entre pocas puntas curvas.
+ // Gris sombreado: oscuro donde nacen del fajo y cada vez más suave hacia la punta.
+ const tinta=c.createLinearGradient(0,928,0,1012)
+ tinta.addColorStop(0,tone(205));tinta.addColorStop(.28,tone(146));tinta.addColorStop(.62,tone(102));tinta.addColorStop(1,tone(52))
+ const puntas=[[60,983,15],[137,970,8],[196,990,17],[304,991,17],[352,968,7],[441,985,14]]
+ const arcos=[[98,951],[163,952],[247,954],[330,953],[392,950],[478,941]]
+ let borde='M58 878Q12 902 12 942Q22 951 34 955'
+ puntas.forEach(([x,y,g],k)=>{
+  const [ax,ay]=arcos[k],px=k?arcos[k-1][0]:34,py=k?arcos[k-1][1]:955
+  // Entra larga y curva por un lado, vuelve ceñida por el otro.
+  borde+='C'+(px+(x-px)*.5)+' '+(py+1)+' '+(x-g)+' '+(py+(y-py)*.42)+' '+x+' '+y
+   +'C'+(x-g*.35)+' '+(ay+(y-ay)*.45)+' '+(x+(ax-x)*.3)+' '+(ay+1)+' '+ax+' '+ay
+ })
+ // Cola larga y fina sobre el dedo corazón, con una compañera en el anular
+ path('M178 952C190 972 187 987 197 998C203 1005 204 1012 201 1021C207 1011 208 1003 202 995C194 984 200 970 200 952Z',tinta)
+ path('M292 953C303 972 299 984 307 994C311 1000 311 1004 309 1010C314 1002 315 997 311 990C305 980 310 968 309 953Z',tinta)
+ // Trazos sueltos que siguen la curva
+ for(const [x,y,X,Y,g] of [[82,951,88,971,5],[226,953,231,977,6],[262,954,268,970,5],[404,948,411,969,5],[458,944,463,966,4]])
+  path('M'+(x-2)+' '+y+'Q'+(X-g)+' '+((y+Y)/2)+' '+X+' '+Y+'Q'+(X-g+3)+' '+((y+Y)/2)+' '+(x+3)+' '+y+'Z',tinta)
+ const remate=borde+'Q504 908 458 878L440 900H70Z'
+ for(const [w,a] of [[15,.07],[10,.1],[5.5,.16]])path(remate,null,w,'rgba(150,0,0,'+a+')')
+ path(remate,tinta)
+ // Trama fina de aguja, más cerrada junto al fajo
+ c.save();c.clip(new Path2D(remate))
+ for(let k=0;k<620;k++){
+  const x=512*azar(),y=934+58*azar()**2.2,l=5+9*azar()
+  path('M'+x+' '+y+'q1 '+l*.5+' 3 '+l,null,.8,'rgba('+(azar()>.3?215:30)+',0,0,.24)')
+ }
+ c.restore()
  c.restore()
  // Billetes abiertos bajo la caída de las lágrimas.
  for(const angle of [-.26,.14,-.07]){
@@ -107,10 +133,8 @@ export function libertad(c){
  elastico(74,-80,72,24,5)
  c.restore()
  // Fajo enrollado. Ocupa el dorso completo, de la muñeca a los nudillos.
- c.save();c.translate(256,848);c.rotate(-.045);c.scale(.94,.9)
+ c.save();c.translate(256,836);c.rotate(-.045);c.scale(.94,.81)
  const cuerpo='M-196 -108Q-60 -131 150 -124L150 124Q-60 131 -196 112Q-238 70 -238 0Q-238 -70 -196 -108Z'
- // Filo claro que separa el fajo del humo
- path(cuerpo,0,20,0);c.beginPath();c.ellipse(150,0,84,124,0,0,2*Math.PI);c.lineWidth=20;c.strokeStyle=tone(0);c.stroke()
  path(cuerpo,gradient(0,-126,0,126,190,64,16,10,74,205),7)
  c.save();c.clip(new Path2D(cuerpo))
  // Grabado del papel

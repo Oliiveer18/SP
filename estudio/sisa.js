@@ -22,13 +22,15 @@ function meterCinta(torso){
 }
 
 // La piel del hombro queda siempre bajo la manga. Se recoge para que no la atraviese.
-function recogerPiel(arm){
+// Con manga larga también se recoge el antebrazo, para que no asome en el pliegue del codo.
+function recogerPiel(arm,larga){
  arm.traverse(o=>{
   if(!o.isSkinnedMesh||o.skeleton.bones.length!==17)return
   const p=o.geometry.attributes.position
   for(let i=0;i<p.count;i++){
    const y=p.getY(i),k=T.MathUtils.smoothstep(y,.86,1.1)
-   if(k)p.setXYZ(i,p.getX(i)*(1-.45*k),y-.14*k,p.getZ(i)*(1-.45*k))
+   const m=larga?.4*T.MathUtils.smoothstep(y,.16,.34)*(1-k):0
+   if(k||m)p.setXYZ(i,p.getX(i)*(1-.45*k-m),y-.14*k,p.getZ(i)*(1-.45*k-m))
   }
   p.needsUpdate=true
  })
@@ -113,7 +115,7 @@ export function coser(actor,oli){
   geo.computeVertexNormals()
   geo.computeBoundingSphere()
   if(!oli)arm.position.x+=s*.078
-  recogerPiel(arm)
+  recogerPiel(arm,v.getY(0)<-1)
   costuras.push({manga,seam})
  }
  const idx=g.index.array,keep=[]
