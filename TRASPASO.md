@@ -1,17 +1,18 @@
 # La 13 · Santa Palma (Dominion)
 
-**23 de diciembre de 2026 · Fase 4.2 pendiente de aprobación.** La última petición visual fue corregir la sensación de varias capas entre espalda, mangas y axilas. El cambio está hecho para Nico y Oli en el taller. No hay aprobación todavía. No reiniciar el diseño ni sustituir la partida.
+**23 de diciembre de 2026 · Fase 4.3 pendiente de aprobación.** Las axilas (4.2) están aprobadas y 02 Sisa es la referencia. El oro está hecho para Nico y Oli en el taller. No reiniciar el diseño ni sustituir la partida.
 
 ## Primeros cinco minutos
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.
-2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Tejidos · La 13» y la etiqueta derecha «02 Sisa».
-3. Mostrar primero [Nico de espaldas](http://127.0.0.1:8754/tejidos.html?nico) y luego [Oli](http://127.0.0.1:8754/tejidos.html). Ambos lados llevan el mismo tejido y la piel aprobada hasta 3.3. La única diferencia buscada es el ajuste de la sisa. La propuesta de piel Volumen sigue provisional y se ve aparte en `piel.html`.
-4. Comprobar en ambos reposo, marcha, carrera y giro, desde espalda, torso y perfil, con ambas luces. Revisar huecos, capas, hombros cuadrados y bordes oscuros. En Oli revisar también el paso de la cinta bajo la capucha. Mostrar el resultado real y hablar en español, breve y directo.
-5. Si hay observaciones, ajustar la sisa y repetir la revisión en ambos. Si el usuario aprueba, conservar 02 como referencia e iniciar 4.3, oro y joyería. Revisar siempre al otro personaje, aunque solo se mencione uno.
+2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Oro · La 13» y la etiqueta derecha «02 Oro».
+3. Mostrar [Nico](http://127.0.0.1:8754/oro.html?nico) y luego [Oli](http://127.0.0.1:8754/oro.html). Ambos lados llevan la 4.2 aprobada. Solo cambia el metal. La piel Volumen sigue provisional en `piel.html`.
+4. Revisar cadena, medalla, pendientes, reloj, gafas, cordones y bolso con ambas luces. Mostrar el resultado real y hablar en español, breve y directo.
+5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, iniciar 4.4, cristales. Revisar siempre al otro personaje, aunque solo se mencione uno.
 
 ## Qué cambió y dónde
 
+- [Oro](estudio/oro.js) se aplica después de tejidos y sisa. [Su generador](estudio/oro.py) crea la comparativa y `node estudio/prueba-oro.mjs` comprueba que las piezas no se desplazan.
 - [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.
 - En `sisa.js`, `FONDO` fija la altura de la axila, `meterCinta` guarda la cinta de Oli bajo la capucha y `recogerPiel` reduce la piel tapada del hombro. Las pruebas no detectan esos tres fallos. Revisarlos de cerca con el brazo atrás.
 - Tras recompilar, ejecutar `node estudio/prueba-tejidos.mjs` y `node estudio/prueba-sisa.mjs`. Esta última mide la separación en cuatro uniones durante 180 fotogramas por personaje. No comprueba intersecciones visuales ni agarres. Si cambia la topología, revisar los anillos y los pesos de huesos antes de ajustar los umbrales.
@@ -47,4 +48,4 @@ La última revisión visual en el navegador fue el 22 de diciembre. Las pruebas 
 
 ## Mensaje para continuar
 
-> Retoma La 13 en SP. Lee TRASPASO.md y «Dónde retomar» de ROADMAP.md. Arranca el taller con npm run retomar y enséñame la fase 4.2 desde atrás, primero Nico y luego Oli. Revisa ambos personajes en movimiento. Espera mi valoración antes de pasar al oro.
+> Retoma La 13 en SP. Lee TRASPASO.md y «Dónde retomar» de ROADMAP.md. Arranca el taller con npm run retomar y enséñame la fase 4.3, primero Nico y luego Oli. Espera mi valoración antes de pasar a los cristales.
