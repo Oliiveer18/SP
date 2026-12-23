@@ -2,7 +2,7 @@
 
 Prototipo web 3D en Three.js. [Jugar la práctica](https://raw.githack.com/Oliiveer18/SP/main/index.html) · [Controles](LEEME.md) · [Continuar el desarrollo](TRASPASO.md) · [Plan de juego](ROADMAP.md)
 
-**Fase 5.2 · Movimientos con equipo en revisión.** La última revisión está en el taller. La práctica sigue separada. Ver [el punto exacto y los criterios de revisión](TRASPASO.md).
+**Nico y Oli, integrados.** La práctica y el barrio usan ya los personajes aprobados en el taller. Ver [el punto exacto y lo pendiente](TRASPASO.md).
 
 ## Retomar el taller
 

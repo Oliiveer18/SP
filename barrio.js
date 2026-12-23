@@ -1,4 +1,4 @@
-import {aplicarPantera} from './estudio/web/tatuajes/pantera.js'
+import {personaje} from './personajes.js'
 import {crearCursor} from './cursor-practica.js'
 import {entrada} from './entrada-practica.js'
 import {separarLibres} from './espacio-corporal.js'
@@ -496,8 +496,8 @@ staticWorld.updateMatrixWorld(true)
 staticWorld.traverse(o=>{o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false})
 let dirtySize=true
 const oliActivo=document.documentElement.hasAttribute('data-practica')&&!new URLSearchParams(location.search).has('nico')
-const nico13=oliActivo?crearOli({...profiles[0],name:'OLI',tan:0xd38c60,tomato:0xc96072,burnt:0xa0445b,pants:0xb95568,beard:0,jaw:.932,width:.946,pace:.964},0):create(profiles[0],0),rival13=create(profiles[2],2),player=nico13.root,pose=nico13.pose
-if(!oliActivo)aplicarPantera(T,nico13.m.limbs.find(l=>l.s===1).arm)
+const nico13=personaje(oliActivo?'oli':'nico',renderer),rival13=create(profiles[2],2),player=nico13.root,pose=nico13.pose
+scene.add(player)
 player.position.set(-1.26,.17,2.4);player.rotation.y=1
 const keys=new Set()
 const practice=document.documentElement.hasAttribute('data-practica')
@@ -694,4 +694,7 @@ function frame(t){
  cull();renderer.render(scene,camera);game.marker(camera)
  if(!$('load').hidden)$('load').hidden=true
 }
-onresize=resize;resize();cameraMode(3);requestAnimationFrame(frame)
+onresize=resize;resize();cameraMode(3)
+// Compilar todos los materiales a la vez antes del primer fotograma, también los de las piezas ocultas.
+const empezar=()=>requestAnimationFrame(frame)
+renderer.compileAsync(scene,camera).then(empezar,empezar)

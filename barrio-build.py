@@ -24,8 +24,10 @@ def movimiento(nico):
     assert 'pelvis(cycle,g)+.005' in nico
     nico=nico.replace('pelvis(cycle,g)+.005*breathe*rest,0)', 'pelvis(cycle,g)+.005*breathe*rest-.22*w*lateral*lateral-.79*(m.duck||0),-.23*(m.duck||0))').replace('const lean=w*mix','const lean=.29*(m.duck||0)+w*mix')
     return nico
-import runpy
-actores=runpy.run_path('oli-build.py')['actores'](profiles,movimiento(nico),movimiento)
+import sys;sys.path.insert(0,'estudio')
+import personajes
+personajes.generar(movimiento)
+actores=profiles.replace('/* MODELO */',movimiento(nico))
 source=Path('barrio.js').read_text().replace('/* BANCO */',banco()).replace('/* ACTORES */',actores)
 subprocess.run(['node_modules/.bin/esbuild','--loader=js','--bundle','--minify','--outfile=dist/barrio.js'],input=source.encode(),check=True)
 script=Path('dist/barrio.js').read_text().replace('</script>',r'<\/script>')

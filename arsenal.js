@@ -1,6 +1,7 @@
 import {postura,impulso} from './secuencia-brazos.js'
 import {restos,recargaVisual,hideReserve} from './restos.js'
 import {animarEquipo} from './pose-visor.js'
+import {mirillas} from './mirillas.js'
 import * as T from 'three'
 export const modelos=[
  {nombre:'Puños',clase:'Cuerpo a cuerpo'},
@@ -11,7 +12,8 @@ const $=s=>document.getElementById(s)
 export function arsenal(api,actor){
  const {scene,B,C,group,at,batchParts,lit,sign,mesh,V,sound}=api
  const mount=group(0,0,0,scene),front=V(),origin=V(),goal=V(),pivot=V(),axis=V(0,0,1)
- const art=coleccion(api,mount),fx=restos(scene,sound)
+ const art=coleccion(api,mount),fx=restos(scene,sound),{m}=actor
+ if(m.mira)mirillas(art)
  const practice=document.documentElement.hasAttribute('data-practica')
  const capacity=[0,6,12],rounds=capacity.slice()
  let pending=null
@@ -52,7 +54,10 @@ export function arsenal(api,actor){
   manual=enabled&&!!index&&(input.aim||trigger||input.look!==null)
   raise=T.MathUtils.damp(raise,manual||cool>0?1:0,19,dt)
   const engaged=enabled&&index&&(manual||cool>0)
-  alertness=T.MathUtils.damp(alertness,enabled&&index&&pressure&&!engaged?1:0,9,dt)
+  alertness=T.MathUtils.damp(alertness,enabled&&index&&pressure&&!engaged?1:0,m.guardia?5:9,dt)
+  m.equipado=!!index
+  // El cuerpo entra en guardia con la pieza. Sin guardia propia, solo cambia el tronco.
+  m.alerta=m.guardia&&index?alertness*alertness*(3-2*alertness):0
   intensity=T.MathUtils.damp(intensity,engaged?1:0,11,dt)
   if(practice){
    lock=!!index&&!rounds[index]
@@ -86,7 +91,11 @@ export function arsenal(api,actor){
   mount.visible=!!index&&visible
   $('sight').hidden=!mount.visible||raise<.45
   fx.tick(dt)
-  if(!mount.visible)hideReserve(actor.m)
+  if(!mount.visible){
+   hideReserve(m)
+   // Apuntar baja la cabeza hasta la mirilla. Al soltar la pieza vuelve a su sitio.
+   if(m.cuello)m.head.position.copy(m.cuello)
+  }
   if(mount.visible){
    const prev=reload
    if(reload)reload=Math.min(1,reload+dt/(index===1?1.45:1.65))
@@ -120,7 +129,7 @@ export function arsenal(api,actor){
   pivot.copy(goal).project(camera)
   $('sight').style.transform='translate('+((pivot.x+1)*innerWidth/2-12)+'px,'+((1-pivot.y)*innerHeight/2-12)+'px)'
  }
- return {controls,pose,marker,shot,get index(){return index},get aiming(){return manual||cool>0},get reloading(){return reload>0},get locked(){return lock},get active(){return mount.visible}}
+ return {controls,pose,marker,shot,get index(){return index},get aiming(){return manual||cool>0},get alert(){return alertness>.5},get reloading(){return reload>0},get locked(){return lock},mount,get active(){return mount.visible}}
 }
 
 // Identidad de la colección. Se dibuja una vez por modelo y se comparte

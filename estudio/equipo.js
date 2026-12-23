@@ -2,6 +2,8 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {coleccion} from '../arsenal.js'
+import {mirillas} from '../mirillas.js'
+export {ajustes} from './ajustes.js'
 import {animarEquipo} from '../pose-visor.js'
 import {separarLibres} from '../espacio-corporal.js'
 import {postura,impulso} from '../secuencia-brazos.js'
@@ -41,30 +43,6 @@ function fabricar(raiz){
    }
   }
  },raiz)
-}
-// Mirillas abiertas. Alto, en la escala del cuerpo, es la línea por la que mira el ojo.
-const alto={1:.455*.405/.32,2:.555*.405/.32}
-function mirillas(piezas){
- const negro=new T.MeshStandardMaterial({color:0x151d22,roughness:.6,metalness:.2}),marca=new T.MeshBasicMaterial({color:0x9dffe9}),naranja=new T.MeshBasicMaterial({color:0xff9a52})
- const cristal=new T.MeshBasicMaterial({color:0x7fe0d0,transparent:true,opacity:.13,depthWrite:false})
- const B=(p,m,x,y,z,w,h,d)=>{const o=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.24),m);o.position.set(x,y,z);p.add(o)}
- const [,kx,vy]=piezas
- for(const s of [-1,1]){B(kx,negro,s*.042,.442,-.165,.034,.066,.045);B(kx,naranja,s*.042,.455,-.19,.013,.013,.006)}
- B(kx,negro,0,.436,.49,.024,.05,.05);B(kx,naranja,0,.455,.462,.013,.013,.006)
- for(const s of [-1,1])B(vy,negro,s*.092,.555,.03,.022,.2,.06)
- B(vy,negro,0,.648,.03,.206,.022,.06);B(vy,negro,0,.466,.03,.206,.02,.09)
- B(vy,cristal,0,.555,.03,.165,.165,.004);{const o=new T.Mesh(new T.CircleGeometry(.009,20),marca);o.position.set(0,.555,.026);o.rotation.y=Math.PI;vy.add(o)}
-}
-// Lo propio de cada personaje. Uno nuevo solo tiene que añadir su línea.
-export const ajustes={
- oli:{mira:{ojo:[.146,.431,.353],inclina:-.08,1:{alto:alto[1],lejos:.62,torso:.17,cuello:.08},2:{alto:alto[2],lejos:.78,torso:.28,cuello:.13}},
-  // Guardia alta. Pieza junto al hombro y cuerpo de perfil.
-  guardia:{1:{pos:[.42,1.3,.9],giro:[-1.05,-.3,0]},2:{pos:[.12,1.05,1],giro:[-.7,-.75,0]}},
-  mejilla:.17,apoyo:.2,bultos:[{x:.615,y:.27,z:.46,a:.22,b:.26,c:.13}],funda:{tela:0x5c1c34,ribete:0x85304d}},
- nico:{mira:{ojo:[.138,.43,.353],inclina:-.08,1:{alto:alto[1],lejos:.62,torso:.17,cuello:.08},2:{alto:alto[2],lejos:.78,torso:.28,cuello:.13}},
-  // Guardia baja. Pieza recogida al vientre, lista para subir.
-  guardia:{1:{pos:[.1,1,1.05],giro:[.5,-.1,0]},2:{pos:[.14,1.25,1],giro:[.45,-.4,0]}},
-  mejilla:.17,apoyo:.18}
 }
 export function equipar(actor,ajuste){
  const {m,root}=actor

@@ -4,7 +4,7 @@ export const catalogo=[{id:'libertad',nombre:'Libertad',zona:'antebrazo-mano',la
 export function crearTinta(T,modelo,escala=2){
  const canvas=document.createElement('canvas')
  canvas.width=512*escala;canvas.height=1024*escala
- const c=canvas.getContext('2d')
+ const c=canvas.getContext('2d',{willReadFrequently:true})
  c.scale(escala,escala);modelo.dibujar(c)
  const tex=new T.CanvasTexture(canvas)
  tex.colorSpace=T.NoColorSpace;tex.anisotropy=4

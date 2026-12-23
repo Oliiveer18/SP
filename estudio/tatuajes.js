@@ -33,7 +33,8 @@ function cuello(actor,anterior){
  if(!piel)throw Error('Falta la piel del cuello')
  const canvas=document.createElement('canvas')
  canvas.width=780;canvas.height=1140
- const c=canvas.getContext('2d');c.scale(1.5,1.5);vRoja(c)
+ // Miles de trazos pequeños. En la CPU tardan una décima parte que en la GPU.
+ const c=canvas.getContext('2d',{willReadFrequently:true});c.scale(1.5,1.5);vRoja(c)
  const mapa=new T.CanvasTexture(canvas);mapa.colorSpace=T.NoColorSpace;mapa.anisotropy=8
  const previo=piel.material,mat=previo.clone()
  mat.customProgramCacheKey=()=>previo.customProgramCacheKey()+(anterior?'-v45':'-v45-grande')

@@ -1,11 +1,12 @@
 import {separarLibres} from './espacio-corporal.js'
 import {arsenal} from './arsenal.js'
+import {transicion} from './transicion.js'
 import {gesto,impacto} from './gestos.js'
 import {nueva,en,cambiar,recoger,perder,guardar} from './patrimonio.mjs'
 const $=id=>document.getElementById(id),precio=n=>n.toLocaleString('es-ES')+' $',key='santaPalma.la13.partida.1'
 export function partida(api,nico,dario,keys,redraw){
  const {scene,at,B,C,group,steel,bone,lit,sign,soft,batchParts,V}=api
- const weapons=arsenal(api,nico)
+ const weapons=arsenal(api,nico),enlazar=transicion(nico.m)
  const caja=group(-9.45,.17,1.08,scene)
  at(caja,()=>{
   B(0,.677,0,1.05,1.33,.81,0x243539,.059)
@@ -148,7 +149,10 @@ export function partida(api,nico,dario,keys,redraw){
  }
  function prepare(dt,input,dir,mag,angle){
   stepDt=dt
-  weapons.controls(input,dt,!hold&&mode!=='caído'&&mode!=='suelo',mode==='duelo'||mode==='huida')
+  const busy=attack||charge||dash||block>.1||hold||mode==='caído'
+  weapons.controls(input,dt,!hold&&mode!=='caído'&&mode!=='suelo',!busy&&(mode==='duelo'||mode==='huida'))
+  // Los gestos propios ceden ante cualquier acción.
+  nico.m.caracter=busy||weapons.aiming||weapons.reloading||mode==='duelo'&&!weapons.index?0:weapons.index&&(mode==='duelo'||mode==='huida')?.35:1
   const active=mode==='duelo',free=mode!=='caído'&&!hold
   if(!free)charge=queued=dash=0
   dashWait-=dt;dash=Math.max(0,dash-dt)
@@ -274,6 +278,7 @@ export function partida(api,nico,dario,keys,redraw){
   dario.m.torso.rotation.z+=.09*(1-rhp/100)*(1-enemyFall)
   weapons.pose(dt,r,!attack&&!charge&&!hold&&!myFall&&!dash&&block<.4,boxes,available&&d<7&&facing>.965,input.cursor)
   if(!weapons.active)separarLibres(nico.m)
+  enlazar(dt,weapons.active?weapons.index:0,weapons.active?weapons.mount:null)
   separarLibres(dario.m)
   if(moving>1.45&&lastSpeed<1.4)sound('rush')
   lastSpeed=moving

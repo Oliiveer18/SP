@@ -166,7 +166,9 @@ export function caracter(actor,oli){
   }
   const baja=m.agachado||0
   hips.position.y-=.79*baja;hips.position.z-=.23*baja
-  torso.rotation.x+=.29*baja;head.rotation.x-=.22*baja
+  torso.rotation.x+=.29*baja
+  // En la partida la marcha ya baja el cuerpo con m.duck. Aquí solo se corrige la mirada.
+  head.rotation.x-=.22*max(baja,m.duck||0)
   torso.rotation.x+=asiento
   head.rotation.x-=.62*asiento
   hips.position.y-=.32*Math.abs(asiento)
