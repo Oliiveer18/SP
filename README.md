@@ -2,7 +2,7 @@
 
 Prototipo web 3D en Three.js. [Jugar la práctica](https://raw.githack.com/Oliiveer18/SP/main/index.html) · [Controles](LEEME.md) · [Continuar el desarrollo](TRASPASO.md) · [Plan de juego](ROADMAP.md)
 
-**Fase 4.2 · Pendiente de decisión sobre las axilas.** La última revisión está en el taller. La práctica sigue separada. Ver [el punto exacto y los criterios de revisión](TRASPASO.md).
+**Fase 5.2 · Movimientos con equipo en revisión.** La última revisión está en el taller. La práctica sigue separada. Ver [el punto exacto y los criterios de revisión](TRASPASO.md).
 
 ## Retomar el taller
 

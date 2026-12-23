@@ -1,17 +1,18 @@
 # La 13 · Santa Palma (Dominion)
 
-**23 de diciembre de 2026 · Animación (5.1) pendiente de aprobación.** Toda la fase 4 está aprobada, incluidos tatuajes y piel. No reiniciar el diseño ni sustituir la partida.
+**23 de diciembre de 2026 · Movimientos con equipo (5.2) pendientes de aprobación.** Toda la fase 4 y el carácter (5.1) están aprobados. No reiniciar el diseño ni sustituir la partida.
 
 ## Primeros cinco minutos
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.
-2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Animación · La 13» y la etiqueta derecha «02 Con carácter».
-3. Mostrar [Nico](http://127.0.0.1:8754/animacion.html?nico) y luego [Oli](http://127.0.0.1:8754/animacion.html). Ambos lados llevan los mismos materiales. Solo cambia el movimiento de la derecha.
-4. Revisar reposo al menos 25 segundos, marcha, carrera y «Arrancar y parar», también al correr. Mostrar el resultado real y hablar en español, breve y directo.
-5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, seguir con los gestos con equipo y la integración en la partida. Revisar siempre al otro personaje, aunque solo se mencione uno.
+2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Equipo · La 13» y la etiqueta derecha «02 Adaptado».
+3. Mostrar [Nico](http://127.0.0.1:8754/equipo.html?nico) y luego [Oli](http://127.0.0.1:8754/equipo.html). A la izquierda, el sistema del Arsenal sin adaptar. A la derecha, adaptado a cada cuerpo.
+4. Revisar las seis acciones con KX-45 y VÝPER-9, en reposo, marcha y carrera. Mostrar el resultado real y hablar en español, breve y directo.
+5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, seguir con la integración en la partida. Revisar siempre al otro personaje, aunque solo se mencione uno.
 
 ## Qué cambió y dónde
 
+- [Equipo](estudio/equipo.js), `equipar(actor,ajustes.oli)`, monta las piezas del Arsenal en un actor del taller. Llamar a `preparar(dt)` antes de `actor.pose` y a `pose(dt)` después. En la partida basta con copiar `ajustes` en `actor.m`; los leen `pose-visor.js`, `espacio-corporal.js` y `restos.js`. Prueba en `node estudio/prueba-equipo.mjs [nico|oli]`.
 - [Carácter](estudio/caracter.js), `caracter(actor,oli)`, envuelve `actor.pose` y se suma después de la marcha común. La marcha de Nico no se toca. En la partida, bajar `actor.m.caracter` a 0 antes de `gesto` y `weapons.pose` cuando haya equipo, pelea o caída. Prueba en `node estudio/prueba-caracter.mjs`.
 - [Piel](estudio/piel-viva.js), `piel(root,rubor)`, sirve para cualquier personaje. `rubor` solo retira la mancha original de Nico. En una cabeza nueva, revisar las zonas del rostro. Se aplica la última, después de los tatuajes, y conserva la tinta y el corte de pelo. Prueba en `node estudio/prueba-piel.mjs`.
 - [Tatuajes](estudio/tatuajes.js) se aplica después de los cristales. **Oli lleva la estatua y la manga corta en el brazo derecho** (s=-1, `retrato(gafas,brazo)`), Nico la Pantera en el izquierdo. Si dos columnas usan medidas distintas en un shader, darles claves de caché distintas. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. Los remates de los nudillos siguen el tatuaje real: unidos al fajo, sombreados y en punta, nunca negro sólido. La V roja del cuello se proyecta sobre la piel en reposo y conserva el material del corte de pelo; su sitio es estrecho, entre mandíbula y capucha. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.

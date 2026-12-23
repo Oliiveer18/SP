@@ -1,7 +1,7 @@
 import {solve} from './brazo-ik.js'
 import {pista} from './secuencia-brazos.js'
 import {origenFunda,giroFunda} from './funda.js'
-import {separarBrazo} from './espacio-corporal.js'
+import {separarBrazo,salvarBultos} from './espacio-corporal.js'
 import {Vector3,Quaternion,Euler,Matrix4,MathUtils} from 'three'
 const dir=new Vector3(),tmp=new Vector3(),wrist=new Vector3()
 const relaxed=new Quaternion(),tmpRotation=new Quaternion(),offset=new Vector3(.145,.012,-.245)
@@ -42,6 +42,8 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
  pos.y+=(long?.555:.72)*f+.053*lift+.12*inspect
  pos.x-=(long?.01:.21)*f
  if(long)pos.y+=.31*alert+.025*focus*step
+ // Sitio para la mejilla, según el ancho de la cara de cada personaje.
+ if(long&&m.mejilla){pos.x+=m.mejilla*f;pos.y-=.3*m.mejilla*f}
  else pos.z-=.16*f
  // Gesto de recarga de energía del visor.
  torso.rotation.y+=charge*(long?.19:.28)
@@ -114,7 +116,7 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
    continue
   }
   const left=l.s<0
-  wrist.set(left?-.155:.145,left?.008:.012,(left?.405:0)-.245).applyQuaternion(orientation).add(pos)
+  wrist.set(left?-.155:.145,left?.008:.012,(left?.405-(m.apoyo||0)*f:0)-.245).applyQuaternion(orientation).add(pos)
 
   q.copy(orientation).multiply(bend.setFromEuler(euler.set(-PI/2-.075,left?.13:-.09,0,'YXZ')))
   // En reposo la mano prolonga el antebrazo. El objeto sigue el arco de
@@ -142,7 +144,10 @@ export function animarEquipo(actor,index,mount,raise=0,draw=0,lift=0,charge=0,pu
    orientation.copy(joint).multiply(l.hand.quaternion).multiply(bend.invert())
    pos.copy(wrist).sub(tmp.copy(offset).applyQuaternion(orientation))
   }
-  if(!long)separarBrazo(m,l,pos,orientation,Math.max(ease,MathUtils.smoothstep(charge,0,.85)))
+  if(!long){
+   separarBrazo(m,l,pos,orientation,Math.max(ease,MathUtils.smoothstep(charge,0,.85)))
+   salvarBultos(m,l,pos,orientation)
+  }
  }
  torso.updateWorldMatrix(true,false)
  mount.matrixAutoUpdate=false

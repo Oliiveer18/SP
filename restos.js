@@ -97,8 +97,8 @@ function reserve(m,index,part){
  if(!group){
   group=new T.Group()
   const pocket=new T.Group()
-  const cloth=new T.MeshStandardMaterial({color:0x263645,roughness:.88})
-  const trim=new T.MeshStandardMaterial({color:0x45596b,roughness:.7})
+  const cloth=new T.MeshStandardMaterial({color:m.funda?.tela??0x263645,roughness:.88})
+  const trim=new T.MeshStandardMaterial({color:m.funda?.ribete??0x45596b,roughness:.7})
   const panels=[]
   function panel(x,y,z,w,h,d,mat){
    const geo=new RoundedBoxGeometry(w,h,d,1,.012).translate(x,y,z)

@@ -71,6 +71,39 @@ export function separarBrazo(m,l,pos,rot,ease=0){
   }
  }
 }
+// Un personaje puede declarar bultos propios en m.bultos, como un bolso cruzado.
+// Cada uno es una caja en el espacio del torso: centro x,y,z y medio tamaño a,b,c.
+// El brazo pasa por delante, y la pieza de la mano lo acompaña.
+function bulto(m,p,r){
+ let d=0
+ for(const {x,y,z,a,b,c} of m.bultos){
+  const dx=max(0,abs(p.x-x)-a),dy=max(0,abs(p.y-y)-b),dz=max(0,abs(p.z-z)-c)
+  d=max(d,r-sqrt(dx*dx+dy*dy+dz*dz))
+ }
+ return d
+}
+const roce=(m,o,rot,y,z,r)=>bulto(m,point.set(0,y,z).applyQuaternion(rot).add(o),r)
+export function salvarBultos(m,l,pos,rot){
+ if(!m.bultos)return
+ for(let i=0;i<8;i++){
+  elbow.copy(l.fore.position).applyQuaternion(l.arm.quaternion).add(l.arm.position)
+  fore.multiplyQuaternions(l.arm.quaternion,l.fore.quaternion)
+  wrist.copy(l.hand.position).applyQuaternion(fore).add(elbow)
+  hand.multiplyQuaternions(fore,l.hand.quaternion)
+  let d=max(roce(m,elbow,fore,-.3,0,.18),roce(m,elbow,fore,-.55,0,.17),roce(m,wrist,hand,-.12,0,.15),roce(m,wrist,hand,-.3,0,.13))
+  if(pos){
+   for(let k=0;k<6;k++)d=max(d,roce(m,pos,rot,.3,-.18+k*.18,.17))
+   d=max(d,roce(m,pos,rot,-.05,-.03,.15))
+  }
+  if(d<.0002)return
+  delta.setFromAxisAngle(axis.set(-1,0,0),min(.16,d*.72))
+  l.arm.quaternion.premultiply(delta)
+  if(pos){
+   pos.sub(l.arm.position).applyQuaternion(delta).add(l.arm.position)
+   rot.premultiply(delta)
+  }
+ }
+}
 export function separarLibres(m){
  for(const l of m.limbs)separarBrazo(m,l)
 }

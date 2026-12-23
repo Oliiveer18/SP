@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {solve} from '../brazo-ik.js'
 // Personalidad de Nico y Oli sobre la marcha común. Se suma después de la pose base.
+// actor.m.equipado retira los gestos que usan las manos. actor.m.agachado va de 0 a 1.
 // actor.m.caracter va de 0 a 1. La partida lo baja a 0 al apuntar, pelear, recargar o caer.
 const {sin,cos,PI,exp,max,min,tanh}=Math,{smoothstep:ss,lerp}=T.MathUtils
 const vec=()=>new T.Vector3(),cuat=()=>new T.Quaternion()
@@ -107,7 +108,7 @@ export function caracter(actor,oli){
    brazo.arm.rotation.x+=.48*reloj;brazo.arm.rotation.z+=.067*reloj
    brazo.fore.rotation.x+=1.42*reloj;brazo.fore.rotation.z-=.4*reloj
    // Si echa a andar a mitad del gesto, la mano baja sin prisa.
-   const meta=m.motion<.3?gesto(parado,30,4,.75,.75,.85):0
+   const meta=m.motion<.3&&!m.equipado?gesto(parado,30,4,.75,.75,.85):0
    alza+=T.MathUtils.clamp(meta-alza,-2.1*dt,2.1*dt)
    const sube=alza*k,toque=sereno*gesto(parado,30,4.75,.16,.1,.4)
    head.rotation.x+=.09*sube-.13*toque
@@ -132,7 +133,7 @@ export function caracter(actor,oli){
    torso.rotation.y+=sereno*.085*calle(-.22)
    for(const {iris} of head.userData.eyes)iris.position.x=T.MathUtils.clamp(iris.position.x+sereno*.013*(calle(.16)-.55*calle(0)),-.022,.022)
    // Suelta el cuello y los hombros.
-   const u=((c-10.8)%(2*CICLO)+2*CICLO)%(2*CICLO),suelta=sereno*atento*ss(u,0,.35)*(1-ss(u,1.75,2.2)),vuelta=u*PI/1.1
+   const u=((c-10.8)%(2*CICLO)+2*CICLO)%(2*CICLO),suelta=(m.equipado?0:1)*sereno*atento*ss(u,0,.35)*(1-ss(u,1.75,2.2)),vuelta=u*PI/1.1
    head.rotation.z+=suelta*.2*sin(vuelta)
    head.rotation.x+=suelta*.09*(1-cos(vuelta))
    torso.rotation.z-=suelta*.045*sin(vuelta-.4)
@@ -142,6 +143,9 @@ export function caracter(actor,oli){
     fore.rotation.x-=.1*sereno+.12*suelta
    }
   }
+  const baja=m.agachado||0
+  hips.position.y-=.79*baja;hips.position.z-=.23*baja
+  torso.rotation.x+=.29*baja;head.rotation.x-=.22*baja
   torso.rotation.x+=asiento
   head.rotation.x-=.62*asiento
   hips.position.y-=.32*Math.abs(asiento)
