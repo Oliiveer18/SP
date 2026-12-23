@@ -33,11 +33,13 @@ export function tatuajes(actor,oli,anterior=false){
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   if(oli){
-   // Antebrazo envuelto y dorso de la mano plano, hasta los nudillos.
-   const dorso=1-smoothstep(y,-.09,.105)
+   // Antebrazo envuelto y dorso de la mano plano, hasta los nudillos. La estatua abraza el brazo.
    // En la mano se descartan los pliegues de canto, donde el dibujo se estiraría.
-   const u=lerp(Math.atan2(z,x)/1.45,z/.229,dorso)
-   v.push(.5-.5*u,.29+y*(y<0?(anterior?1.03:.88):.91),smoothstep(x,-.012,.067)*lerp(1,smoothstep(normal.getX(i),.02,.3),dorso))
+   const dorso=1-smoothstep(y,-.09,.105),vuelta=anterior?1.45:1.66
+   const u=lerp(Math.atan2(z,x)/vuelta,z/.229,dorso)
+   const mano=smoothstep(x,-.012,.067)*smoothstep(normal.getX(i),.02,.3)
+   const brazo=anterior?smoothstep(x,-.012,.067):smoothstep(x,-.07,.0)
+   v.push(.5-.5*u,.29+y*(y<0?(anterior?.88:.8):.91),lerp(brazo,mano,dorso))
   }else v.push(.5-(Math.atan2(z,x)-.41)/3.12,(y-.068)/.85,smoothstep(x+.43*z,-.02,.054))
  }
  piel.geometry=piel.geometry.clone()

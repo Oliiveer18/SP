@@ -12,7 +12,7 @@
 
 ## Qué cambió y dónde
 
-- [Tatuajes](estudio/tatuajes.js) se aplica al final. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. Antes muestra la primera propuesta (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
+- [Tatuajes](estudio/tatuajes.js) se aplica al final. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. El relleno ahumado sigue el tatuaje real y se deshace antes de los dedos. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
 - [Cristales](estudio/cristales.js) se aplica después del oro. Mantener las lentes en z=0, porque el brillo de los ojos queda justo delante. Prueba en `node estudio/prueba-cristales.mjs`.
 - [Oro](estudio/oro.js) se aplica después de tejidos y sisa. [Su generador](estudio/oro.py) crea la comparativa y `node estudio/prueba-oro.mjs` comprueba que las piezas no se desplazan.
 - [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.

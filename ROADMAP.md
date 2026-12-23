@@ -8,7 +8,7 @@
 
 ## Historial del taller
 
-**4.5 · Tatuajes en revisión.** `estudio/tatuajes.js` aplica un solo dibujo por personaje. El método anterior mezclaba Libertad con su copia en espejo y emborronaba el fajo. La Pantera de Nico faltaba en las comparativas de pelo, piel, tejidos, oro y cristales, y vuelve a estar. La Pantera aprobada no cambia. Por indicación del usuario, el fajo enrollado ocupa todo el dorso hasta los nudillos, lleva la pirámide con el ojo, y los billetes del centro llevan goma elástica. Falta medir en móvil.
+**4.5 · Tatuajes en revisión.** `estudio/tatuajes.js` aplica un solo dibujo por personaje. El método anterior mezclaba Libertad con su copia en espejo y emborronaba el fajo. La Pantera de Nico faltaba en las comparativas de pelo, piel, tejidos, oro y cristales, y vuelve a estar. La Pantera aprobada no cambia. Por indicación del usuario, el fajo enrollado ocupa todo el dorso hasta los nudillos, lleva la pirámide con el ojo, y los billetes del centro llevan goma elástica. A partir de sus fotos, que no están en SP, la mano suma sombreado ahumado hasta los nudillos, capas curvas de papel y grabado de billete, y la estatua envuelve un 14 % más de brazo. Falta medir en móvil.
 
 **4.4 · Cristales.** Aprobados el 23 de diciembre. `estudio/cristales.js` cambia las lentes de Oli, el cristal del reloj y la gema de la medalla de Nico, sin pasadas de transmisión. Las lentes siguen en su plano para no tapar el brillo de los ojos. La gema conserva el rombo. Falta medir en móvil.
 

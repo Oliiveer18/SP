@@ -1,7 +1,7 @@
 """Comparativa de tatuajes sobre los cristales aprobados de la fase 4.4."""
 from cristales import s,h,d,change,subprocess,hashlib,re
 s=change(s,"import {cristales} from './cristales.js'","import {cristales} from './cristales.js'\nimport {tatuajes} from './tatuajes.js'")
-# Antes muestra la primera propuesta. En Nico ambos lados son iguales.
+# Antes muestra la propuesta previa. En Nico ambos lados son iguales.
 s=change(s,'cristales(cast[1])',"""for(const a of cast)cristales(a)
 tatuajes(cast[0],!nico,true)
 tatuajes(cast[1],!nico)""")

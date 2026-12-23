@@ -66,6 +66,28 @@ export function libertad(c){
   for(let i=0;i<4;i++)path('M'+(115+i*31)+' 448q-7 52 16 103',null,4,91)
   for(let j=0;j<16;j++)path('M101 '+(490+j*7)+'l32 28',null,2,138)
  })
+ // Sombreado ahumado del dorso. Rodea el fajo y se deshace antes de los dedos.
+ let semilla=1307
+ const azar=()=>{semilla=(semilla*16807)%2147483647;return semilla/2147483647}
+ const humo=(x,y,r,a)=>{
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,'rgba(215,0,0,'+a+')');g.addColorStop(.55,'rgba(205,0,0,'+a*.55+')');g.addColorStop(1,'rgba(200,0,0,0)')
+  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ c.save();c.beginPath();c.rect(0,722,512,302);c.clip()
+ for(let k=0;k<210;k++){
+  const ang=azar()*Math.PI*2,x=256+222*Math.cos(ang),y=850+112*Math.sin(ang)
+  humo(x+16*(azar()-.5),y+14*(azar()-.5),22+20*azar(),.2+.2*azar())
+ }
+ // Lenguas de sombra entre los nudillos
+ for(let x=52;x<465;x+=9)humo(x,955+5*Math.sin(x*.07),27,.2)
+ for(const [x,h] of [[70,14],[118,26],[168,14],[212,34],[262,18],[312,36],[362,16],[404,26],[446,12]])for(let k=0;k<7;k++)humo(x+10*(azar()-.5),957+k*h/7,31-k*2.4,.27-.02*k)
+ // Punteado que disuelve el borde
+ for(let k=0;k<4200;k++){
+  const ang=azar()*Math.PI*2,d=azar()**2.4
+  circle(256+(216+44*d)*Math.cos(ang),848+(108+34*d)*Math.sin(ang),.45+.5*azar(),120+70*azar())
+ }
+ c.restore()
  // Billetes abiertos bajo la caída de las lágrimas.
  for(const angle of [-.26,.14,-.07]){
   c.save();c.translate(256,669);c.rotate(angle)
@@ -84,37 +106,76 @@ export function libertad(c){
  elastico(74,-80,72,24,5)
  c.restore()
  // Fajo enrollado. Ocupa el dorso completo, de la muñeca a los nudillos.
- c.save();c.translate(256,862);c.rotate(-.045)
- path('M-196 -108Q-60 -131 150 -124L150 124Q-60 131 -196 112Q-238 70 -238 0Q-238 -70 -196 -108Z',gradient(0,-126,0,126,150,26,8,8,40,176),7)
- for(let k=0;k<25;k++){
-  const y=-108+k*9,borde=Math.abs(y)/108
-  path('M'+(-222+34*borde**3)+' '+y+'Q-60 '+(y*1.13)+' 88 '+(y*1.08),null,1.6,70+80*borde)
+ c.save();c.translate(256,848);c.rotate(-.045);c.scale(.94,.9)
+ const cuerpo='M-196 -108Q-60 -131 150 -124L150 124Q-60 131 -196 112Q-238 70 -238 0Q-238 -70 -196 -108Z'
+ // Filo claro que separa el fajo del humo
+ path(cuerpo,0,20,0);c.beginPath();c.ellipse(150,0,84,124,0,0,2*Math.PI);c.lineWidth=20;c.strokeStyle=tone(0);c.stroke()
+ path(cuerpo,gradient(0,-126,0,126,190,64,16,10,74,205),7)
+ c.save();c.clip(new Path2D(cuerpo))
+ // Grabado del papel
+ for(let k=0;k<41;k++){
+  const y=-112+k*5.6,borde=Math.abs(y)/112
+  path('M'+(-222+34*borde**3)+' '+y+'Q-60 '+(y*1.13)+' 88 '+(y*1.08),null,1.5,74+100*borde)
  }
- // Papel limpio para la pirámide
- const claro=c.createRadialGradient(-52,0,40,-52,0,112)
- claro.addColorStop(0,'rgba(0,0,0,1)');claro.addColorStop(.72,'rgba(0,0,0,.92)');claro.addColorStop(1,'rgba(0,0,0,0)')
- c.fillStyle=claro;c.fillRect(-164,-108,224,216)
- elastico(-168,-119,119,30,-13)
- // Canto en espiral
- c.beginPath();c.ellipse(150,0,84,124,0,0,2*Math.PI);c.fillStyle=tone(30);c.fill();c.strokeStyle=tone(238);c.lineWidth=7;c.stroke()
- for(let k=1;k<8;k++){
-  c.beginPath();c.ellipse(150+k*.8,0,84-k*9.2,124-k*13.6,0,0,2*Math.PI)
-  c.fillStyle=tone(k===7?225:24+k*13);c.fill();c.strokeStyle=tone(205);c.lineWidth=3.4;c.stroke()
+ // Roseta de billete detrás de la pirámide
+ const claro=c.createRadialGradient(-50,0,20,-50,0,118)
+ claro.addColorStop(0,'rgba(0,0,0,1)');claro.addColorStop(.8,'rgba(0,0,0,.94)');claro.addColorStop(1,'rgba(0,0,0,0)')
+ c.fillStyle=claro;c.fillRect(-168,-118,236,236)
+ for(const [r,o] of [[101,9],[93,8],[85,7]])for(let f=0;f<4;f++){
+  c.beginPath()
+  for(let k=0;k<=240;k++){
+   const w=k*Math.PI/120,q=r+o*Math.sin(16*w+f*Math.PI/2)
+   c[k?'lineTo':'moveTo'](-50+q*.98*Math.cos(w),q*1.08*Math.sin(w))
+  }
+  c.lineWidth=1.7;c.strokeStyle=tone(178);c.stroke()
  }
+ // Sombra blanda junto al canto y la goma
+ const sombra=(x0,x1,a)=>{
+  const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'rgba(225,0,0,'+a+')');g.addColorStop(1,'rgba(225,0,0,0)')
+  c.fillStyle=g;c.fillRect(x0>x1?x1:x0,-130,x0>x1?200:Math.abs(x1-x0),260)
+ }
+ sombra(92,42,.85);sombra(-150,-128,.6);sombra(-240,-196,.8)
+ // Volutas de grabado en las esquinas
+ for(const [x,y,sx,sy] of [[-140,-88,1,1],[-140,88,1,-1],[52,-92,-1,1],[52,92,-1,-1]]){
+  c.save();c.translate(x,y);c.scale(sx,sy)
+  path('M-6 34Q-12 -10 26 -15Q50 -16 46 2Q42 14 31 9Q25 3 33 -1',null,5.5,0)
+  path('M-6 34Q-12 -10 26 -15Q50 -16 46 2Q42 14 31 9Q25 3 33 -1',null,3.2,226)
+  path('M-4 14Q14 14 14 0Q2 -4 -4 14ZM8 -8Q20 6 30 -6Q20 -14 8 -8Z',200)
+  c.restore()
+ }
+ c.restore()
+ // Capas curvas de papel en el extremo
+ for(let k=0;k<5;k++)path('M'+(-200+k*5)+' '+(-104+k)+'Q'+(-246+k*11)+' 0 '+(-200+k*5)+' '+(106-k),null,k%2?4.5:2.4,k%2?0:205)
+ elastico(-164,-119,119,30,-13)
+ // Canto en espiral, con capas desiguales y sombra de media luna
+ c.beginPath();c.ellipse(150,0,84,124,0,0,2*Math.PI);c.fillStyle=tone(26);c.fill();c.strokeStyle=tone(238);c.lineWidth=7;c.stroke()
+ for(let k=1;k<15;k++){
+  const grosor=k%3===0?4.6:2
+  c.beginPath();c.ellipse(150+k*.6+(k%4)*.7,0,84-k*4.7,124-k*7,.012*(k%3),0,2*Math.PI)
+  c.fillStyle=gradient(90,-90,205,90,k%3?18+k*7:0,60+k*10);c.fill();c.strokeStyle=tone(k%3===0?228:165);c.lineWidth=grosor;c.stroke()
+ }
+ for(let k=0;k<54;k++){
+  // Rayado corto de sombra en la mitad inferior derecha
+  const w=-.35+k*.041,r=.62+.3*((k*7)%5)/5
+  const x=150+84*Math.cos(w),y=124*Math.sin(w)
+  path('M'+(150+(x-150)*.97)+' '+y*.97+'L'+(150+(x-150)*r)+' '+y*r,null,1.8,196)
+ }
+ c.beginPath();c.ellipse(157,0,17,28,0,0,2*Math.PI);c.fillStyle=tone(238);c.fill()
+ c.beginPath();c.ellipse(157,0,20,32,0,0,2*Math.PI);c.strokeStyle=tone(0);c.lineWidth=3;c.stroke()
  // Pirámide truncada con hiladas de piedra y el ojo en la cúspide
- c.save();c.translate(-52,6)
+ c.save();c.translate(-50,7);c.scale(.86,.9)
  for(let k=0;k<25;k++){
   c.save();c.translate(0,-54);c.rotate((k-12)*.158)
-  path('M-1.8 -40L0 -'+(k%2?51:60)+'L1.8 -40Z',215);c.restore()
+  path('M-1.8 -40L0 -'+(k%2?49:57)+'L1.8 -40Z',225);c.restore()
  }
- path('M-29 -21H29L76 84H-76Z',26,6)
- path('M29 -21L76 84H40L13 -21Z',150)
+ path('M-29 -21H29L76 84H-76Z',gradient(-76,0,76,0,6,30,70),7)
+ path('M29 -21L76 84H40L13 -21Z',172)
  for(let k=1;k<6;k++){
   const y=-21+k*17.5,w=29+k*7.83
-  path('M'+-w+' '+y+'H'+w,null,3,225)
-  for(let n=-3;n<=3;n++){const x=(n+(k%2?.5:0))*23;if(Math.abs(x)<w-9)path('M'+x+' '+(y-16)+'V'+y,null,2.6,205)}
+  path('M'+-w+' '+y+'H'+w,null,3,228)
+  for(let n=-3;n<=3;n++){const x=(n+(k%2?.5:0))*23;if(Math.abs(x)<w-9)path('M'+x+' '+(y-16)+'V'+y,null,2.6,212)}
  }
- path('M0 -91L32 -30H-32Z',0,6)
+ path('M0 -91L32 -30H-32Z',0,7)
  path('M-20 -47Q0 -68 20 -47Q0 -31 -20 -47Z',0,4.5)
  circle(0,-48,8,240);circle(2.6,-50.5,2.4,0)
  c.restore()
