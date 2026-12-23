@@ -4,11 +4,13 @@
 
 ## Dónde retomar
 
-**23 dic · Fase 4.4, cristales en revisión.** Axilas y oro aprobados por el usuario. Leer [TRASPASO.md](TRASPASO.md) y ejecutar `npm run retomar`. Comparar Antes y Cristales en ambos. No avanzar a 4.5, tatuajes, hasta recibir valoración. La piel sigue provisional. El taller y la práctica siguen separados.
+**23 dic · Fase 4.5, tatuajes en revisión.** Axilas, oro y cristales aprobados por el usuario. Leer [TRASPASO.md](TRASPASO.md) y ejecutar `npm run retomar`. Comparar Antes y Tatuajes en ambos. Después queda decidir la piel (4.1) con el conjunto completo y pasar a animación. El taller y la práctica siguen separados.
 
 ## Historial del taller
 
-**4.4 · Cristales en revisión.** `estudio/cristales.js` cambia las lentes de Oli, el cristal del reloj y la gema de la medalla de Nico, sin pasadas de transmisión. Las lentes siguen en su plano para no tapar el brillo de los ojos. La gema conserva el rombo. Falta medir en móvil.
+**4.5 · Tatuajes en revisión.** `estudio/tatuajes.js` aplica un solo dibujo por personaje. El método anterior mezclaba Libertad con su copia en espejo y emborronaba el fajo. La Pantera de Nico faltaba en las comparativas de pelo, piel, tejidos, oro y cristales, y vuelve a estar. Los dibujos no cambian. Falta medir en móvil.
+
+**4.4 · Cristales.** Aprobados el 23 de diciembre. `estudio/cristales.js` cambia las lentes de Oli, el cristal del reloj y la gema de la medalla de Nico, sin pasadas de transmisión. Las lentes siguen en su plano para no tapar el brillo de los ojos. La gema conserva el rombo. Falta medir en móvil.
 
 **4.3 · Oro.** Aprobado el 23 de diciembre. `estudio/oro.js` cambia el metal de ambos con reflejos que dependen de la luz ambiental. En Nico, eslabones más gruesos con el mismo recorrido y medalla biselada con borde de perlas. En Oli solo cambia el material de gafas, cordones y bolso. Falta medir en móvil.
 
