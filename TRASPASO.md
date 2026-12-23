@@ -1,18 +1,19 @@
 # La 13 · Santa Palma (Dominion)
 
-**23 de diciembre de 2026 · Fase 4.5 pendiente de aprobación.** Axilas (4.2), oro (4.3) y cristales (4.4) aprobados. Los tatuajes están hechos para Nico y Oli en el taller. No reiniciar el diseño ni sustituir la partida.
+**23 de diciembre de 2026 · Piel definitiva (4.1) pendiente de aprobación.** Axilas (4.2), oro (4.3), cristales (4.4) y tatuajes (4.5) aprobados. No reiniciar el diseño ni sustituir la partida.
 
 ## Primeros cinco minutos
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.
-2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Tatuajes · La 13» y la etiqueta derecha «02 Tatuajes».
-3. Mostrar [Nico](http://127.0.0.1:8754/tatuajes.html?nico) y luego [Oli](http://127.0.0.1:8754/tatuajes.html). Ambos lados llevan los cristales aprobados. En Oli, Antes conserva el tatuaje en el brazo izquierdo. En Nico ambos lados son iguales, con la Pantera ya valorada. La piel Volumen sigue provisional en `piel.html`.
-4. Revisar antebrazo y mano con ambas luces, también al correr. Mostrar el resultado real y hablar en español, breve y directo.
-5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, decidir la piel 4.1 con el conjunto e iniciar 5, animación. Revisar siempre al otro personaje, aunque solo se mencione uno.
+2. En una instalación nueva ejecutar `npm ci`. Con dependencias instaladas, ejecutar `npm run retomar` y mantener vivo el proceso. Usar sus enlaces, aunque haya otra copia de la web abierta. El título debe ser «Piel · La 13» y la etiqueta derecha «02 Piel».
+3. Mostrar [Nico](http://127.0.0.1:8754/piel-completa.html?nico) y luego [Oli](http://127.0.0.1:8754/piel-completa.html). Ambos lados llevan ropa, oro, cristales y tatuajes aprobados. Solo cambia la piel de la derecha.
+4. Revisar rostro, perfil y brazo con ambas luces, también al correr. Mostrar el resultado real y hablar en español, breve y directo.
+5. Si hay observaciones, ajustar y repetir en ambos. Si el usuario aprueba, iniciar 5, animación. Revisar siempre al otro personaje, aunque solo se mencione uno.
 
 ## Qué cambió y dónde
 
-- [Tatuajes](estudio/tatuajes.js) se aplica al final. **Oli lleva la estatua y la manga corta en el brazo derecho** (s=-1, `retrato(gafas,brazo)`), Nico la Pantera en el izquierdo. Si dos columnas usan medidas distintas en un shader, darles claves de caché distintas. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. Los remates de los nudillos siguen el tatuaje real: unidos al fajo, sombreados y en punta, nunca negro sólido. La V roja del cuello se proyecta sobre la piel en reposo y conserva el material del corte de pelo; su sitio es estrecho, entre mandíbula y capucha. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
+- [Piel](estudio/piel-volumen.js), `piel(root,nico)`, se aplica la última, después de los tatuajes, y conserva la tinta y el corte de pelo. Prueba en `node estudio/prueba-piel.mjs`.
+- [Tatuajes](estudio/tatuajes.js) se aplica después de los cristales. **Oli lleva la estatua y la manga corta en el brazo derecho** (s=-1, `retrato(gafas,brazo)`), Nico la Pantera en el izquierdo. Si dos columnas usan medidas distintas en un shader, darles claves de caché distintas. El fajo de Oli cubre el dorso sin entrar en los dedos, con pirámide y goma; los billetes centrales también llevan goma. Los remates de los nudillos siguen el tatuaje real: unidos al fajo, sombreados y en punta, nunca negro sólido. La V roja del cuello se proyecta sobre la piel en reposo y conserva el material del corte de pelo; su sitio es estrecho, entre mandíbula y capucha. Antes muestra la propuesta previa (`libertad-anterior.js`). Al integrar en la partida, llamar a `tatuajes` en ambos. Prueba en `node estudio/prueba-tatuajes.mjs`.
 - [Cristales](estudio/cristales.js) se aplica después del oro. Mantener las lentes en z=0, porque el brillo de los ojos queda justo delante. Prueba en `node estudio/prueba-cristales.mjs`.
 - [Oro](estudio/oro.js) se aplica después de tejidos y sisa. [Su generador](estudio/oro.py) crea la comparativa y `node estudio/prueba-oro.mjs` comprueba que las piezas no se desplazan.
 - [Generador](estudio/tejidos.py) crea dos copias y aplica [tejidos](estudio/tejidos.js) a ambas. Solo la derecha usa [coser](estudio/sisa.js). El código abre los paneles laterales y ancla las mangas al torso. Nico separa los brazos 0,078 unidades por lado.
@@ -27,7 +28,7 @@
 | 1 · Ropa | Corte y ajustes aprobados. Conservar separación brazo y torso, capucha sobre la cinta y conexión completa con la riñonera. |
 | 2 · Rostros | Identidad, labios, ojos, nariz, cejas y cuello aprobados. Mantener los rasgos distintos, las manos y muñecas continuas. |
 | 3 · Pelo | Aprobado hasta 3.3. Degradado de sien y nuca integrado. Oli conserva durag, pelo castaño oscuro, trenzas bicolor sin gomas y sin dilataciones. |
-| 4 · Materiales | 4.1 piel provisional. Seguir con 4.2 ropa, 4.3 oro y cadena, 4.4 cristales, 4.5 tatuajes. Revisar la piel junto al conjunto antes de fijarla. |
+| 4 · Materiales | 4.2 a 4.5 aprobadas. 4.1, piel definitiva sobre el conjunto, en revisión. |
 | 5 · Animación | Personalidad propia en reposo, marcha, gestos y transiciones. Preservar Nico caminando KX-45 Natural a 1×. Comprobar apuntado, disparo, recarga, agachado, giros y cambios de velocidad. |
 | Integración | Unificar la construcción de los personajes del visor y la partida respetando huesos, equipo y controles. Comparar uno por uno antes de sustituir la versión jugable. |
 | Juego | Tras validar ambos, retomar el plan de juego del roadmap. Priorizar combate y pruebas reales antes de ampliar catálogo, mundo y sistemas. |

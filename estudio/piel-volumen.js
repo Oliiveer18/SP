@@ -17,7 +17,7 @@ function poros(){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const i=4*(y*n+x),f=fino(x,y),m=medio(x,y),a=amplio(x,y)
   data[i]=128+45*f+18*(random()-.5)+9*m
-  data[i+1]=128+96*a+62*m+48*f
+  data[i+1]=128+42*a+40*m+52*f
   data[i+2]=128+120*m+86*f
   data[i+3]=255
  }
@@ -30,7 +30,7 @@ function poros(){
  return tex
 }
 // Se calcula una vez en reposo. El color y la rugosidad se interpolan al animar.
-function relieve(o,face){
+function relieve(o,face,nico){
  const geo=o.geometry,{position:p,color:c}=geo.attributes
  const mask=new Float32Array(p.count*2)
  const smooth=T.MathUtils.smoothstep
@@ -53,10 +53,16 @@ function relieve(o,face){
     +.27*zone(.07,-.044,.36,.065)+.24*zone(.354,.278,.043,.095)
    const light=front*(.21*cheek+.11*forehead+.12*nose+.085*zone(0,.096,.116,.047))
    const warm=front*(.40*cheek+.57*nose)+ear
+   if(nico){
+    // Retira la mancha de rubor original. El nuevo es más amplio y difuminado.
+    const b=Math.exp(-((x-.224)**2+(y-.341)**2)/.006)*Math.min(1,Math.max(0,z*4))
+    c.setXYZ(i,c.getX(i)/(1+.105*b),c.getY(i)/(1-.22*b),c.getZ(i))
+   }
+   const rubor=front*zone(.235,.315,.15,.1)*(nico?1.25:1)
    const value=1+light-shadow
-   c.setXYZ(i,c.getX(i)*(value+.084*warm+.043*shadow),
-    c.getY(i)*(value-.048*warm),c.getZ(i)*(value-.092*warm+.105*shadow))
-   r-=front*(.215*nose+.145*forehead+.105*cheek)
+   c.setXYZ(i,c.getX(i)*(value+.03*warm+.05*rubor+.02*shadow),
+    c.getY(i)*(value-.045*warm-.07*rubor),c.getZ(i)*(value-.03*warm-.035*rubor+.09*shadow))
+   r-=front*(.27*nose+.17*forehead+.2*zone(.2,.385,.1,.05))
    thin=.48+.42*nose+.3*cheek+ear
   }
   mask[i*2]=r
@@ -70,10 +76,10 @@ const lambert='reflectedLight.directDiffuse += irradiance * BRDF_Lambert( materi
 const lighting=T.ShaderChunk.lights_physical_pars_fragment.replace(lambert,`
  float incidenceSkin=dot(geometryNormal,directLight.direction);
  float wrapSkin=max(0.,(incidenceSkin+.38)/1.38)-dotNL;
- vec3 softSkin=dotNL+wrapSkin*vec3(.72,.49,.33)*vZonaPiel.y;
+ vec3 softSkin=dotNL+wrapSkin*vec3(.7,.5,.38)*vZonaPiel.y;
  reflectedLight.directDiffuse+=directLight.color*softSkin*BRDF_Lambert(material.diffuseColor);
 `)
-export function piel(root){
+export function piel(root,nico=false){
  const texture=poros(),materials=new Map()
  root.traverse(o=>{
   if(o.userData.lips){
@@ -84,13 +90,13 @@ export function piel(root){
   const old=o.material
   if(!o.isMesh||!old?.bumpMap||old.bumpScale!==.016)return
   const head=o.name==='Rostro y cuello'
-  relieve(o,head||o.parent?.userData.face===true)
+  relieve(o,head||o.parent?.userData.face===true,nico&&head)
   if(!materials.has(old)){
    const mat=old.clone()
    mat.map=mat.bumpMap=texture
    mat.bumpScale=.008
    mat.roughness=.76
-   mat.customProgramCacheKey=()=>old.customProgramCacheKey()+'-piel-volumen2'
+   mat.customProgramCacheKey=()=>old.customProgramCacheKey()+'-piel-volumen3'+(nico?'-nico':'')
    mat.onBeforeCompile=(shader,renderer)=>{
     old.onBeforeCompile(shader,renderer)
     shader.vertexShader='attribute vec2 zonaPiel; varying vec2 vZonaPiel;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vZonaPiel=zonaPiel;')
@@ -98,15 +104,15 @@ export function piel(root){
      .replace('#include <lights_physical_pars_fragment>',lighting)
      .replace('#include <map_fragment>',`
       vec3 poro=texture2D(map,vMapUv).rgb-.5;
-      diffuseColor.rgb*=vec3(.975,.964,.95)+poro.g*vec3(.19,.235,.25);
+      diffuseColor.rgb*=vec3(${nico?'.90,.925,.96':'.955,.97,1.'})+poro.g*vec3(.17,.2,.2);
      `).replace('#include <roughnessmap_fragment>',`
       float roughnessFactor=clamp(vZonaPiel.x+.21*poro.b,.46,.91);
       ${head?'roughnessFactor=mix(roughnessFactor,.84,densidad);':''}
      `).replace('#include <opaque_fragment>',`
       float pielVisible=${head?'1.-densidad':'1.'};
       float suave=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-      outgoingLight+=pielVisible*(reflectedLight.indirectDiffuse*vec3(.098,.054,.04)
-       +totalDiffuse*suave*suave*vec3(.19,.084,.045)-totalSpecular*.27);
+      outgoingLight+=pielVisible*(reflectedLight.indirectDiffuse*vec3(.075,.056,.05)
+       +totalDiffuse*suave*suave*vec3(.17,.1,.075)-totalSpecular*.08);
       #include <opaque_fragment>
      `)
    }

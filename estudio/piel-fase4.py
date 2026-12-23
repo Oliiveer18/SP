@@ -6,7 +6,7 @@ import {piel} from './piel-volumen.js'
 $(nico?'#nico':'#oli').setAttribute('aria-current','page')
 const crear=nico?nicoPiel:oliPiel
 const cast=[crear(),crear()]
-piel(cast[1].root)
+piel(cast[1].root,nico)
 """+s[s.index('for(const actor of cast)'):]
 s=change(s,'light();focus(3)','light();focus(2)')
 s=change(s,'cam.position.set(13,.3,12)','cam.position.set(7,.25,17)')
