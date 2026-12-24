@@ -60,3 +60,21 @@ for(const nombre of ['nico','oli']){
  assert.ok(agarre<1e-3,nombre+' la pieza se suelta '+agarre)
  console.log(nombre+': marcha, agachado, anillos y enlace correctos. Mayor giro por fotograma '+peor.toFixed(1)+'°')
 }
+// La luz del taller no debe aclarar tela, piel ni pelo en la calle.
+{
+ const T=await import('three'),{personaje}=await import('../personajes.js'),fuente=T.ShaderLib.physical
+ for(const nombre of ['oli','nico']){
+  const vistos=new Set();let telas=0
+  personaje(nombre,null).root.traverse(o=>{
+   const m=o.material
+   if(!o.isMesh||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.metalness>.5||vistos.has(m)||!m.customProgramCacheKey().endsWith('-calle'))return
+   vistos.add(m)
+   const s={uniforms:{},vertexShader:fuente.vertexShader,fragmentShader:fuente.fragmentShader};m.onBeforeCompile(s,null)
+   if(!s.fragmentShader.includes('iblIrradiance=vec3(0.);'))throw Error(nombre+': luz ambiental del taller en '+m.name)
+   if(s.fragmentShader.includes('sqrt(max(totalDiffuse'))throw Error(nombre+': borde de tela sin ajustar')
+   if(s.fragmentShader.includes('vec3 fibra=totalDiffuse;'))telas++
+  })
+  if(vistos.size<5||!telas)throw Error(nombre+': faltan materiales de calle')
+  console.log(nombre+': luz de calle en '+vistos.size+' materiales, '+telas+' telas')
+ }
+}

@@ -1,6 +1,6 @@
 # La 13 · Santa Palma (Dominion)
 
-**23 de diciembre de 2026 · Nico y Oli integrados en la partida.** Fases 4 y 5 aprobadas. Pendiente la valoración del usuario jugando y las mediciones en iPhone 14 Pro y Windows. No reiniciar el diseño.
+**24 de diciembre de 2026 · Nico y Oli integrados, con la luz del barrio.** Fases 4 y 5 aprobadas. Pendiente el resultado de la prueba automática en el iPhone del usuario (`?prueba`) y las mediciones en Windows. No reducir la resolución sin su permiso. No reiniciar el diseño.
 
 ## Primeros cinco minutos
 

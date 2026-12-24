@@ -10,6 +10,7 @@ import {flota} from './motores.js'
 import {vecinos} from './vecinos.js'
 import {detalle} from './detalle.js'
 import {pcfNativo,regiones,visibilidad} from './rendimiento.js'
+import {medicion} from './medicion.js'
 import {acabados} from './acabados.js'
 const hd=acabados()
 import * as T from 'three'
@@ -517,7 +518,8 @@ if(practice){
 const game=partida(api,nico13,rival13,keys,()=>{dirtySize=true})
 // Dibujar los elementos opacos delanteros antes que las superficies extensas del fondo.
 renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||Math.floor(a.z*100)-Math.floor(b.z*100)||a.material.id-b.material.id||a.id-b.id)
-const groundShadow=hd.sombra(0,0,1.51,.928,.018,.65)
+// La misma sombra de contacto que los vecinos.
+const groundShadow=floor(0,0,0,1.51,.928,shadow)
 scene.add(groundShadow)
 pcfNativo(renderer,sun,scene)
 const refresh=regiones(renderer,scene,camera,sun)
@@ -639,8 +641,10 @@ function update(dt){
  if(view===3)game.update(dt,input,activity,moving)
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
+const medir=practice?medicion({renderer,scene,camera,keys,player,press:code=>game.keydown({code})}):null
 function frame(t){
  requestAnimationFrame(frame)
+ if(medir?.(t))return
  if(renderer.getPixelRatio()!==devicePixelRatio)resize()
  const raw=(t-last)/1000
  let dt=Math.min(.06,raw);last=t

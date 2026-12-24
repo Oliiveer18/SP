@@ -24,6 +24,21 @@ function reflejos(renderer){
  }
  return entorno
 }
+// Tela, piel y pelo se iluminan solo con el sol y el cielo de la calle, como el resto del barrio.
+// El entorno del taller queda para los reflejos, y el borde de la tela depende de la luz que recibe.
+export function luzDeCalle(mat){
+ const previo=mat.onBeforeCompile,clave=mat.customProgramCacheKey()
+ mat.customProgramCacheKey=()=>clave+'-calle'
+ mat.onBeforeCompile=(shader,renderer)=>{
+  previo.call(mat,shader,renderer)
+  shader.fragmentShader=shader.fragmentShader
+   .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+   #if defined( RE_IndirectDiffuse ) && defined( USE_ENVMAP )
+    iblIrradiance=vec3(0.);
+   #endif`)
+   .replace('vec3 fibra=mix(totalDiffuse,sqrt(max(totalDiffuse,vec3(0.))),.37);','vec3 fibra=totalDiffuse;')
+ }
+}
 // Anillos del inventario, en el dedo corazón izquierdo.
 function anillos(m,metal){
  const dedo=m.limbs.find(l=>l.s===1).digits.fingers[2].finger,piezas={}
@@ -58,8 +73,9 @@ export function personaje(nombre,renderer){
   const mat=o.material
   if(mat.isMeshStandardMaterial&&!puestos.has(mat)){
    puestos.add(mat);mat.envMap=luz
-   // La calle ya aporta su luz de cielo. Aquí solo se suma lo justo para el volumen y los reflejos.
-   mat.envMapIntensity*=mat.metalness>.5||mat.isMeshPhysicalMaterial?.5:.3
+   const brilla=mat.metalness>.5||mat.isMeshPhysicalMaterial
+   mat.envMapIntensity*=brilla?.5:.3
+   if(!brilla)luzDeCalle(mat)
   }
   o.receiveShadow=!mat.transparent
  })

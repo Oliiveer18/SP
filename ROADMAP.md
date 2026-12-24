@@ -4,9 +4,13 @@
 
 ## Dónde retomar
 
-**23 dic · Nico y Oli integrados en la partida.** Fases 4 y 5 aprobadas. El barrio y la práctica usan ya los personajes del taller. Falta que el usuario los juegue y dé su valoración, y medir en iPhone 14 Pro y Windows. Siguiente trabajo propuesto: rendimiento del barrio, que a 2800 × 1720 va a 22-26 FPS en este Mac con o sin los personajes nuevos.
+**24 dic · Prueba en iPhone pendiente de resultado.** Nico y Oli integrados y con la luz del barrio. El usuario prioriza el rendimiento en su móvil, no en su Mac, y no quiere resolución automática. Abrir la práctica con `?prueba`: juega sola con ambos y muestra un informe para copiar. Con esos datos decidir la siguiente optimización.
 
 ## Historial del taller
+
+**Luz de los personajes en la calle.** El usuario veía a Oli más iluminado que al resto. Con el mismo gris para todos, en sombra recibía 2,6 veces más luz que Darío y los vecinos (0,187 frente a 0,072). `luzDeCalle` en `personajes.js` quita la luz difusa del taller a tela, piel y pelo, y hace que el borde de la tela dependa de la luz recibida. Metales y cristales conservan sus reflejos. Ahora 0,079 en Oli y 0,080 en Nico frente a 0,073. La sombra de contacto es la misma que la de los vecinos. El taller no cambia.
+
+**Prueba automática.** `medicion.js` se activa con `?prueba` en la práctica. Quieto, andar, correr y disparar, primero Oli y luego Nico, a resolución completa. FPS medios, p95, peor fotograma, tirones de más de 50 ms y coste por imagen forzada, que es un máximo porque espera a la gráfica. No envía datos.
 
 **Rendimiento del barrio · Diagnóstico, 24 dic.** Mac con Intel Iris Plus 645, imagen completa forzada a 2800 × 1720, 41 ms. Fondo vacío 9, escenario 17, Nico u Oli 5, Darío 3,6, sombras 3,3, coches 1. Solo se pintan 1,7 capas por píxel: el límite es la cantidad de píxeles. Probado y descartado por no ganar nada: reordenar lotes, ordenar triángulos, pase previo de profundidad (8 ms peor) y limitar la luz del taller a su alcance. Con menos resolución: 90 % ahorra 5 ms, 80 % 8,6, 75 % 10,8 y 65 % 14,5. Ese Mac dibuja a 2880 × 1800 y su pantalla tiene 2560 × 1600, así que el 90 % aún cubre todos los píxeles físicos. La escala la decide el usuario. No se ha cambiado nada en el juego.
 
