@@ -1,3 +1,4 @@
+import {MeshBasicMaterial} from 'three'
 // Prueba automática de rendimiento. Se abre con ?prueba, juega sola con Oli y Nico
 // y muestra el resultado en pantalla. No envía nada fuera del dispositivo.
 const normales=[['Quieto',3],['Andar',7],['Correr',7],['Disparar',6]]
@@ -9,7 +10,7 @@ export function resumen(d){
  const q=p=>o[Math.min(n-1,Math.floor(n*p))]
  return {fps:+(n*1000/total).toFixed(1),p50:+q(.5).toFixed(1),p95:+q(.95).toFixed(1),peor:+o[n-1].toFixed(0),tirones:d.filter(x=>x>50).length}
 }
-export function medicion({renderer,scene,camera,keys,player,press,update,grupos,ciudad=()=>null,mira=()=>{}}){
+export function medicion({renderer,scene,camera,keys,player,press,update,grupos,luces={},ciudad=()=>null,mira=()=>{}}){
  const params=new URLSearchParams(location.search)
  if(!params.has('prueba'))return null
  const fases=params.has('mapa')?porCiudad:normales
@@ -20,7 +21,8 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
  renderer.domElement.style.pointerEvents='none'
  const pantalla=()=>navigator.wakeLock?.request('screen').catch(()=>{});pantalla()
  const inicio=player.position.clone(),hechas={}
- let calientes=0,primera=0,fase=0,desde=0,antes=0,datos=[],tam='',fin=false
+ let calientes=0,primera=0,fase=0,desde=0,antes=0,datos=[],tam='',fin=false,etapa=0,ocupado=false,viaje=0
+ const partes=[]
  const vertical=()=>matchMedia('(pointer:coarse) and (orientation:portrait)').matches
  function repetir(t){desde=t;datos=[];tam=innerWidth+'x'+innerHeight;const [,,x,y,g]=fases[fase];if(x===undefined)player.position.copy(inicio);else{ciudad().viajar({x,y});mira(g)}}
  // Tiempo de una imagen completa, esperando a que la gráfica termine. Mide el margen por encima del límite de la pantalla.
@@ -33,25 +35,29 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
  }
  // Quita una cosa cada vez y compara con la imagen completa justo antes y después.
  async function desglose(){
-  fin=true;for(const k of ['KeyA','KeyD','ShiftLeft','KeyK','KeyJ'])keys.delete(k)
-  const px=new Uint8Array(4),c=renderer.domElement,W=c.width,H=c.height,mallas=[]
+  const px=new Uint8Array(4),c=renderer.domElement,mallas=[]
   scene.children.forEach(o=>{if(o.renderOrder<=-9999)o.visible=false})
   scene.traverse(o=>{if(o.isMesh)mallas.push(o)})
-  const pausa=()=>new Promise(ok=>setTimeout(ok,20))
+  const plano=new MeshBasicMaterial({color:0x888888}),pausa=()=>new Promise(ok=>setTimeout(ok,20))
   const mide=n=>{
    const pinta=()=>{renderer.autoClearColor=true;renderer.render(scene,camera);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}
    pinta();const t=performance.now();for(let i=0;i<n;i++)pinta();return (performance.now()-t)/n
   }
   const oculta=lista=>()=>{const v=lista.map(o=>o.visible);lista.forEach(o=>o.visible=false);return()=>lista.forEach((o,i)=>o.visible=v[i])}
-  const lienzo=k=>()=>{renderer.setDrawingBufferSize(Math.round(W*k),Math.round(H*k),1);return()=>renderer.setDrawingBufferSize(W,H,1)}
+  const lienzo=k=>()=>{const W=c.width,H=c.height;renderer.setDrawingBufferSize(Math.round(W*k),Math.round(H*k),1);return()=>renderer.setDrawingBufferSize(W,H,1)}
   const casos={'Media resolución':lienzo(.5),'Casi sin píxeles':lienzo(.1),
    // Mismas órdenes de dibujo con un triángulo cada una: lo que queda es el coste de cada pieza.
    'Solo órdenes':()=>{const lleno=lienzo(.1)(),v=new Map();for(const {geometry:g} of mallas)if(!v.has(g)){v.set(g,g.drawRange.count);g.drawRange.count=3}return()=>{v.forEach((n,g)=>g.drawRange.count=n);lleno()}},
    'Sin mapa de sombras':()=>{renderer.shadowMap.autoUpdate=false;return()=>renderer.shadowMap.autoUpdate=true},
-   ...Object.fromEntries(Object.entries(grupos).map(([k,l])=>['Sin '+k,oculta(l)]))}
+   // Material plano: lo que se ahorra es luz, sombra recibida y texturas.
+   'Todo con material plano':()=>{scene.overrideMaterial=plano;return()=>scene.overrideMaterial=null},
+   'Sin luz de sol ni sombras':()=>{luces.sol.visible=false;return()=>luces.sol.visible=true},
+   'Sin sombras':()=>{luces.sol.castShadow=false;return()=>luces.sol.castShadow=true},
+   'Sin brasero':()=>{luces.brasero.visible=false;return()=>luces.brasero.visible=true},
+   ...Object.fromEntries(Object.entries({...grupos,ciudad:scene.children.filter(o=>o.userData.sector),cielo:scene.children.filter(o=>o.userData.cielo)}).filter(([,l])=>l.some(o=>o.visible&&!o.userData.capa)).map(([k,l])=>['Sin '+k,oculta(l)]))}
   const restas={},bases=[];let i=0
   for(let vuelta=0;vuelta<3;vuelta++)for(const [k,quita] of Object.entries(casos)){
-   cartel.textContent=`Desglose · ${++i}/${3*Object.keys(casos).length}`
+   cartel.textContent=`Desglose ${etapa+1} · ${++i}/${3*Object.keys(casos).length}`
    await pausa();const a=mide(5),vuelve=quita(),b=mide(5);vuelve();const z=mide(5)
    bases.push(a,z);(restas[k]??=[]).push(b-(a+z)/2)
   }
@@ -59,8 +65,10 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
   let t=performance.now();for(let j=0;j<20;j++)renderer.render(scene,camera);const orden=(performance.now()-t)/20
   t=performance.now();for(let j=0;j<60;j++)update(1/60);const logica=(performance.now()-t)/60
   renderer.info.autoReset=false;renderer.info.reset();renderer.render(scene,camera);const {calls,triangles}=renderer.info.render;renderer.info.autoReset=true
-  informe({},[`DESGLOSE · ${nombre} · ${W}x${H}`,`Imagen completa ${medio(bases).toFixed(1)} ms · ${calls} piezas · ${Math.round(triangles/1000)} mil triángulos`,
-   `Enviar órdenes ${orden.toFixed(1)} ms · lógica ${logica.toFixed(1)} ms`,...Object.entries(restas).map(([k,l])=>`${k}: ${medio(l).toFixed(1)} ms`)])
+  partes.push('',`DESGLOSE · ${nombre} · ${etapa?'Las Colinas':'Esquina'} · ${c.width}x${c.height}`,`Imagen completa ${medio(bases).toFixed(1)} ms · ${calls} piezas · ${Math.round(triangles/1000)} mil triángulos`,
+   `Enviar órdenes ${orden.toFixed(1)} ms · lógica ${logica.toFixed(1)} ms`,...Object.entries(restas).map(([k,l])=>`${k}: ${medio(l).toFixed(1)} ms`))
+  if(params.has('mapa')&&!etapa++){ocupado=false;return}
+  fin=true;informe({},partes)
  }
  function terminar(){
   fin=true;for(const k of ['KeyA','KeyD','KeyW','ShiftLeft','KeyK','KeyJ'])keys.delete(k)
@@ -96,7 +104,15 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
   // Esperar a que acabe el primer dibujo, que sube texturas y prepara materiales.
   primera||=t
   if(calientes<20&&t-primera<4000){calientes=dt<200?calientes+1:0;cartel.textContent='Preparando la prueba…';return}
-  if(detalle&&!fin){desglose();return true}
+  if(ocupado)return true
+  if(detalle){
+   // Segunda medida en la zona más vacía: enseña el gasto que hay en todas partes.
+   if(etapa){
+    if(!viaje){viaje=t;ciudad().viajar({x:300,y:64});mira(pi/2);cartel.textContent='Viajando a Las Colinas…'}
+    if(!ciudad().listo||t-viaje<2000)return
+   }
+   ocupado=true;desglose().catch(e=>{fin=true;informe({},[...partes,'ERROR '+e.message])});return true
+  }
   if(!desde||tam!==innerWidth+'x'+innerHeight)repetir(t)
   const [f,dura,lugar]=fases[fase],viaja=lugar!==undefined
   // Tras cambiar de zona, esperar a que lleguen sus sectores.

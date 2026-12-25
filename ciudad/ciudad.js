@@ -78,7 +78,7 @@ const estilo=`
 #plano button{text-align:left;padding:8px 11px;background:#ffffff14;border-radius:9px;color:inherit;font:600 13px system-ui;flex-shrink:0}#plano button.sel{background:#f4692c;color:#17110d}
 #plano small{font:500 11px system-ui;opacity:.75;letter-spacing:0;color:inherit}#plano small:before{display:none}
 .ciudad aside{display:none}.ciudad.lejos #marker,.ciudad.lejos #guide{display:none!important}
-.ciudad #fps{top:120px!important;right:22px!important}`
+.ciudad #fps{top:120px!important;right:max(22px,env(safe-area-inset-right))!important}`
 export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',copias=[1,1]}){
  const trae=async f=>{const r=await fetch(base+f);if(!r.ok)throw Error(f+' '+r.status);return r.json()}
  const indice=await trae('indice.json'),[OX,OZ]=indice.origen,ancho=(indice.caja[2]-indice.caja[0])*indice.sector,alto=(indice.caja[3]-indice.caja[1])*indice.sector
@@ -113,7 +113,7 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
  // Dibujo del mapa una sola vez. El minimapa recorta esa imagen.
  const E=2,hoja=document.createElement('canvas');hoja.width=ancho*E;hoja.height=alto*E
  {const c=hoja.getContext('2d');c.scale(E,E);const r=(l,f)=>{c.fillStyle=f;for(const [a,b,d,e] of l)c.fillRect(a,b,d-a,e-b)};c.fillStyle='#1d5a68';c.fillRect(0,0,ancho,alto);r(indice.tierra,'#6b665c');r(indice.arena,'#d8b57c');r(indice.muelles,'#8a7763');for(const z of indice.zonas)r([z.rect],z.color);r(indice.vias,'#262c30')}
- const cm=mini.firstChild.getContext('2d');let turno=0
+ const cm=mini.firstChild.getContext('2d');let turno=0,dibujado=''
  function dibujaMini(giro){
   const x=player.position.x+OX,y=player.position.z+OZ,z=1.05;cm.setTransform(1,0,0,1,0,0);cm.fillStyle='#12191d';cm.fillRect(0,0,208,208);cm.translate(104,104);cm.rotate(giro);cm.scale(z,z);cm.translate(-x,-y)
   for(let i=Math.floor((x-140)/ancho);i<=Math.floor((x+140)/ancho);i++)for(let j=Math.floor((y-140)/alto);j<=Math.floor((y+140)/alto);j++)if(i>=0&&j>=0&&i<copias[0]&&j<copias[1])cm.drawImage(hoja,i*ancho,j*alto,ancho,alto)
@@ -159,6 +159,7 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
    if(vivos!==gente){gente=vivos;esquina.gente(vivos)}
    document.documentElement.classList.toggle('lejos',Math.hypot(p.x-2,p.z-2)>24)
    const z=zona(cx,cy);if(z&&z.nombre!==zonaVista){zonaVista=z.nombre;cartel.innerHTML=`<b>${z.nombre.toUpperCase()}</b>${z.nota}`;cartel.style.opacity=1;clearTimeout(reloj);reloj=setTimeout(()=>cartel.style.opacity=0,2800)}
-   if((turno=(turno+1)%4)===0)dibujaMini(giro);return falta
+   const firma=(p.x*2|0)+'/'+(p.z*2|0)+'/'+Math.round(giro*40)
+   if((turno=(turno+1)%4)===0&&firma!==dibujado){dibujado=firma;dibujaMini(giro)}return falta
   }}
 }

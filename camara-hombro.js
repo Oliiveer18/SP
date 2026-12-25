@@ -45,7 +45,7 @@ function cielo(scene){
   gl_FragColor=vec4(mix(mix(bajo,medio,smoothstep(.0,.2,h)),alto,smoothstep(.12,.62,h)),1.);
   #include <colorspace_fragment>
   }`}))
- m.frustumCulled=false;m.renderOrder=-5;scene.add(m);return m
+ m.frustumCulled=false;m.renderOrder=-5;m.userData.cielo=true;scene.add(m);return m
 }
 const iconos={
  disparar:'<circle cx="12" cy="12" r="6"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',
@@ -219,7 +219,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
    punto.className=(usa?'apunta ':'')+(usa&&cursor.hit?'blanco ':'')+(estado.tiro>.4?'tiro':'')
   },
   encuadra(dt,sacudida,paused){
-   const a=innerWidth/innerHeight;camera.aspect=a
+   const a=canvas.width/canvas.height;camera.aspect=a
    corre=T.MathUtils.damp(corre,(m.running||0)*(1-apunta),5,dt)
    const p=player.position,baja=.42*(m.duck||0),k=primera?1:1-Math.exp(-dt*20)
    q.set(p.x,p.y+1.52-baja,p.z);if(primera||pivote.distanceToSquared(q)>9)pivote.copy(q);else pivote.lerp(q,k)

@@ -20,7 +20,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const $=s=>document.getElementById(s),pi=Math.PI,V=(...a)=>new T.Vector3(...a),camera=new T.OrthographicCamera(-12,12,8,-8,.1,140)
 let seed=192,rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,preserveDrawingBuffer:true,alpha:true,powerPreference:'high-performance'})
+// Al hombro cada imagen se dibuja entera: no hace falta conservar la anterior ni mezclar con la página.
+const alHombro=document.documentElement.hasAttribute('data-practica')&&(q=>q.has('mapa')||q.get('camara')==='hombro')(new URLSearchParams(location.search))
+const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,preserveDrawingBuffer:!alHombro,alpha:!alHombro,powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
 const scene=new T.Scene()
 const sun=new T.DirectionalLight(0xffe6bf,2.25),sky=new T.HemisphereLight(0xfff6ed,0xd3c0eb,1.83)
@@ -507,7 +509,6 @@ const practice=document.documentElement.hasAttribute('data-practica')
 // ?mapa=ciudad abre la ciudad en bloques. ?mapa=x49 repite el plano para ensayar un mapa enorme.
 const mapa=practice&&new URLSearchParams(location.search).get('mapa'),conHombro=practice&&(!!mapa||new URLSearchParams(location.search).get('camara')==='hombro')
 let ciudad=null
-const bloques=[]
 let duck=false,stickDown=false
 const corre=zancada()
 function posture(){duck=!duck}
@@ -558,9 +559,16 @@ const ahead=V(),focus=V(),combatTarget=V()
 function cameraMode(i){view=i;zoom=1;document.body.classList.toggle("playing",i===3);yaw=[.416,.24,.25,.095][i];pitch=[.526,.382,.675,.535][i];buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 buttons.forEach((b,i)=>b.onclick=()=>cameraMode(i))
 
+// Medida real del lienzo en la página. En iPhone difiere de innerWidth e innerHeight mientras se mueven las barras.
+let ancho=innerWidth,alto=innerHeight
+new ResizeObserver(()=>{
+ const c=renderer.domElement
+ if(!c.clientWidth||!c.clientHeight)return
+ ancho=c.clientWidth;alto=c.clientHeight;resize()
+}).observe(renderer.domElement)
 function resize(){
  renderedPose='';dirtySize=true
- renderer.setDrawingBufferSize(innerWidth,innerHeight,devicePixelRatio)
+ renderer.setDrawingBufferSize(ancho,alto,devicePixelRatio)
 }
 renderer.domElement.addEventListener('webglcontextrestored',resize)
 function zoomBy(s){zoom=T.MathUtils.clamp(zoom*s,.8,view===3?1.72:2.52)}
@@ -659,13 +667,23 @@ function update(dt){
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
 let dibujos=0
-const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld],...(mapa?{ciudad:bloques}:{})},ciudad:()=>ciudad,mira:a=>hombro?.mira(a)}):null
+// Personas y coches que no se ven, ni ellos ni su sombra, no se dibujan. La sombra mide unas 1,6 veces la altura.
+const cuadro=new T.Frustum(),proyeccion=new T.Matrix4(),esfera=new T.Sphere(),figuras=[[rival13.root,4.6],...animatePeople.roots.map(o=>[o,4.6]),...fleet.cars.map(f=>[f.car,6])]
+function fueraDeCuadro(){
+ vista.updateMatrixWorld()
+ cuadro.setFromProjectionMatrix(proyeccion.multiplyMatrices(vista.projectionMatrix,vista.matrixWorldInverse))
+ for(const [o,r] of figuras){
+  esfera.center.copy(o.position);esfera.center.y+=.9;esfera.radius=r
+  const capa=cuadro.intersectsSphere(esfera)?0:1
+  if(o.userData.capa!==capa){o.userData.capa=capa;o.traverse(m=>m.layers.set(capa))}
+ }
+}
+const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]},luces:{sol:sun,brasero:warm},ciudad:()=>ciudad,mira:a=>hombro?.mira(a)}):null
 function frame(t){
  requestAnimationFrame(frame)
  if(medir?.(t))return
- // iOS puede avisar del cambio de tamaño antes de actualizar las medidas. Comprobar el lienzo en cada imagen.
  const lienzo=renderer.domElement
- if(renderer.getPixelRatio()!==devicePixelRatio||lienzo.width!==Math.floor(innerWidth*devicePixelRatio)||lienzo.height!==Math.floor(innerHeight*devicePixelRatio))resize()
+ if(renderer.getPixelRatio()!==devicePixelRatio||lienzo.width!==Math.floor(ancho*devicePixelRatio)||lienzo.height!==Math.floor(alto*devicePixelRatio))resize()
  const raw=(t-last)/1000
  let dt=Math.min(.06,raw);last=t
  if(paused){
@@ -686,11 +704,12 @@ function frame(t){
  groundShadow.position.copy(player.position);groundShadow.position.y+=.013
  if(hombro){
   hombro.encuadra(dt,game.fx.shake);dirtySize=false
+  fueraDeCuadro()
   renderer.render(scene,vista);game.marker(vista)
   if(!$('load').hidden&&dibujos++)$('load').hidden=true
   return
  }
- const ratio=innerWidth/innerHeight
+ const ratio=ancho/alto
  if(view===3)goal.copy(player.position).add(V(0,1,0)).add(ahead)
  else goal.set(...[[-.88,2.76,-.28],[-5.19,2.19,1],[5.74,1.02,-4.32]][view])
  if(view===3&&game.focus){
@@ -735,5 +754,5 @@ if(mapa){
  moviles.forEach(f=>f.car.visible=false)
  const luz=warm.intensity
  montarCiudad({scene,sun,player,renderer,copias:mapa==='x49'?[7,7]:[1,1],esquina:{solidos:solids.filter(s=>s[1]>-29&&s[2]-s[0]<20),coches:()=>quietos.map(({x,z})=>[x-2.3,z-.95,x+2.3,z+.95]),gente(v){personas.forEach(o=>o.visible=v)},mostrar(v){grupo.forEach(o=>o.visible=v);warm.intensity=v?luz:0}}})
-  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30));bloques.push(...scene.children.filter(o=>o.userData.sector));arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
+  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30));arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
 }else arrancar()
