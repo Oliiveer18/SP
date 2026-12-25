@@ -107,7 +107,8 @@ export function partida(api,nico,dario,keys,redraw){
   return false
  }
  function move(n){if(rows.length){index=(index+n+rows.length)%rows.length;highlight()}}
- function controls(dt,pad){
+ // Con cámara al hombro, círculo agacha y ✕ esquiva.
+ function controls(dt,pad,alHombro=false){
   const down=i=>!!pad?.buttons[i]?.pressed
   const state={restart:down(9),bag:down(3),use:down(2),hit:down(5),guard:down(4),swap:down(15),fire:down(7),aim:down(6),ok:down(0),back:down(1),up:down(12)||pad?.axes[1]<-.6,down:down(13)||pad?.axes[1]>.6}
   const edge=k=>state[k]&&!prev[k]
@@ -115,7 +116,7 @@ export function partida(api,nico,dario,keys,redraw){
   if(Object.keys(state).some(edge)||pad?.axes.some(x=>Math.abs(x)>.23))padMode=true
   if(keys.size)padMode=false
   const bag=edge('bag')||tapped.has('KeyI'),use=edge('use')||tapped.has('KeyE'),strike=edge('hit')||tapped.has('Space')
-  const dodge=!menu&&(edge('back')||tapped.has('KeyQ'))
+  const dodge=!menu&&(edge(alHombro?'ok':'back')||tapped.has('KeyQ'))
   const arrows=!practice&&keys.has('KeyK')?1:0
   const ax=(pad?.axes[2]||0)+arrows*(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')))
   const az=(pad?.axes[3]||0)+arrows*(Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')))

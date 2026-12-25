@@ -11,7 +11,7 @@ import {vecinos} from './vecinos.js'
 import {detalle} from './detalle.js'
 import {pcfNativo,regiones,visibilidad} from './rendimiento.js'
 import {medicion} from './medicion.js'
-import {camaraHombro} from './camara-hombro.js'
+import {camaraHombro,zancada} from './camara-hombro.js'
 import {acabados} from './acabados.js'
 const hd=acabados()
 import * as T from 'three'
@@ -505,6 +505,7 @@ const keys=new Set()
 const practice=document.documentElement.hasAttribute('data-practica')
 const conHombro=practice&&new URLSearchParams(location.search).get('camara')==='hombro'
 let duck=false,stickDown=false
+const corre=zancada()
 function posture(){duck=!duck}
 if(practice){
  const name=document.querySelector('#hud strong')
@@ -604,7 +605,7 @@ function update(dt){
  game.fx.tick(dt)
  if(game.fx.freeze>0)return
  if(practice&&pad&&!document.documentElement.classList.contains('started'))touch.start()
- const input=game.controls(dt,pad)
+ const input=game.controls(dt,pad,!!hombro)
  if(touch.aim&&!hombro)input.aim=true
  if(hombro&&!game.menu){hombro.entrada(input,pad,dt,game);angle=hombro.giro}
  else if(practice){
@@ -620,10 +621,10 @@ function update(dt){
  activity.length=0;fleet.update(time,activity);animatePeople(time,activity,game.crowd,player.position,dt);life(time,activity)
  const axis=i=>pad&&Math.abs(pad.axes[i])>.19?pad.axes[i]:0
  const key=a=>Number(keys.has(a))
- const lensButton=!!pad?.buttons[10]?.pressed
+ const lensButton=!hombro&&!!pad?.buttons[10]?.pressed
  if(lensButton&&!lensHeld)toggleLens()
  lensHeld=lensButton
- const pressed=!!pad?.buttons[11]?.pressed
+ const pressed=!!pad?.buttons[hombro?1:11]?.pressed
  if(pressed&&!stickDown)posture()
  stickDown=pressed
  const arrows=!hombro&&(practice||!key('KeyK'))
@@ -632,10 +633,14 @@ function update(dt){
  dir.set(x*Math.cos(angle)+z*Math.sin(angle),0,z*Math.cos(angle)-x*Math.sin(angle)).normalize()
  if((mag||input.look!==null||input.strike||input.dodge)&&view!==3)cameraMode(3)
  const action=game.prepare(dt,input,dir,mag,angle),strength=action.mag
+ // Al hombro, un toque de L3 corre hasta parar, apuntar o agacharse.
+ const l3=!!hombro&&!!pad?.buttons[10]?.pressed
+ if(l3&&duck&&!corre.antes)duck=false
+ const sprint=corre(l3,Math.hypot(axis(0),axis(1)),duck||input.aim||game.blocked,dt)
+ const run=touch.run||key('ShiftLeft')||key('ShiftRight')||(hombro?sprint:pad?.buttons[0]?.pressed)
  const low=duck&&action.canDuck
  const prevDuck=nico13.m.duck||0
  nico13.m.duck=prevDuck+(Number(low)-prevDuck)*(1-Math.exp(-dt*12))
- const run=touch.run||key('ShiftLeft')||key('ShiftRight')||pad?.buttons[0]?.pressed
  const open=(Math.abs(dir.x)>.01&&allowed(p.x+dir.x*.043,p.z))||(Math.abs(dir.z)>.01&&allowed(p.x,p.z+dir.z*.043))
  const moving=open?strength*(action.dash?2:(low?.62:run?2:1)*action.scale):0
  const v=pose(dt,moving,time,action.move)*dt

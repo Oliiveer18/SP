@@ -23,6 +23,18 @@ export function toca(o,d,p,radio=.36,alto=1.95){
  const t=(-b-Math.sqrt(k))/a,y=o.y+d.y*t
  return t>0&&y>p.y-.05&&y<p.y+alto?t:Infinity
 }
+// Carrera con L3. Un toque la activa y otro la quita. Aguanta un cambio brusco de dirección.
+export function zancada(){
+ let activa=false,quieto=0
+ const paso=(l3,fuerza,corta,dt)=>{
+  if(l3&&!paso.antes)activa=!activa
+  paso.antes=l3;quieto=fuerza>.3?0:quieto+dt
+  if(corta||quieto>.25&&!l3)activa=false
+  return activa
+ }
+ paso.antes=false
+ return paso
+}
 function cielo(scene){
  // Atardecer. El horizonte tiene el color de la niebla y el asfalto se funde con él.
  const m=new T.Mesh(new T.SphereGeometry(118,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
@@ -72,7 +84,8 @@ const estilo=`
  #palanca b{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff4e3bb}
  .hombro #cambiarActor{display:block!important;right:auto;left:max(15px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));opacity:.8}
  .hombro #guide{display:none}
-}`
+}
+.conMando #mandos{display:none}.conMando #ayudaHombro{display:block}`
 export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecinos,m,sombra}){
  document.documentElement.classList.add('hombro')
  const css=document.createElement('style');css.textContent=estilo;document.head.append(css)
@@ -88,7 +101,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
  const mando={x:0,z:0,run:false,aim:false,mouse:null,click:null,start(){document.documentElement.classList.add('started')},
   clear(){dedo=vista=null;soltar();palanca.className='';Object.assign(mando,{x:0,z:0,run:false,aim:false});for(const k of ['KeyJ','Space','KeyK'])keys.delete(k)}}
  // giro 0 mira hacia el fondo. Empieza de cara a Darío.
- let giro=Math.atan2(rival.x-player.position.x,rival.z-player.position.z)+Math.PI,alza=.13,apunta=0,corre=0,tiempoTiro=0,arma=1,dedo,vista,fijo=false,lejos=3,alto=0,primera=true,anterior=0
+ let giro=Math.atan2(rival.x-player.position.x,rival.z-player.position.z)+Math.PI,alza=.13,apunta=0,corre=0,tiempoTiro=0,arma=1,dedo,vista,fijo=false,lejos=3,alto=0,conMando=false,reloj=0,primera=true,anterior=0
  function mirar(dx,dy,k){const s=k*(1-.45*apunta)*(cursor.hit&&apunta>.5?.65:1);giro-=dx*s;alza=limita(alza+dy*s,-.42,.85)}
  function gatillo(si){
   const k=arma?'KeyJ':'Space'
@@ -183,6 +196,11 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
   get giro(){return giro},get fijo(){return fijo},
   // Traduce ratón, dedos y mando a la entrada que ya entiende la partida.
   entrada(input,pad,dt,estado){
+   if(!!pad!==conMando){
+    conMando=!!pad;clearTimeout(reloj)
+    if(pad){ayuda.textContent='L3 correr · ○ agacharse · ✕ esquivar · L2 apuntar · R2 disparar · □ recargar · → arma';ayuda.style.opacity=1;reloj=setTimeout(()=>ayuda.style.opacity=0,9000)}
+    else ayuda.style.opacity=0
+   }
    arma=estado.arma;tiempoTiro-=dt
    const eje=i=>pad&&Math.abs(pad.axes[i]||0)>.14?pad.axes[i]:0,tecla=k=>Number(keys.has(k))
    mirar((eje(2)*Math.abs(eje(2))+tecla('ArrowRight')-tecla('ArrowLeft'))*dt,(eje(3)*Math.abs(eje(3))*.65+(tecla('ArrowDown')-tecla('ArrowUp'))*.6)*dt,2.9)
