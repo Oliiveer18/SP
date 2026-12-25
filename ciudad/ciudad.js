@@ -86,7 +86,7 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
  const guardados=new Map()
  const m=mundo({indice,copias,
   cargar:(i,j)=>{const k=i+'_'+j;if(!guardados.has(k)){guardados.set(k,trae(`sectores/${k}.json`));guardados.get(k).catch(()=>guardados.delete(k));if(guardados.size>48)guardados.delete(guardados.keys().next().value)}return guardados.get(k)},
-  montar(d,ox,oy){const g=new T.Group(),o=construye(d);g.add(o);g.position.set(ox-OX,0,oy-OZ)
+  montar(d,ox,oy){const g=new T.Group(),o=construye(d);g.add(o);g.userData.sector=true;g.position.set(ox-OX,0,oy-OZ)
    for(const [n,x,y,h] of d.l){const s=letrero(n);s.position.set(x,h+2.6,y);g.add(s)}
    scene.add(g);g.updateMatrixWorld(true);g.traverse(x=>{x.matrixAutoUpdate=false;x.matrixWorldAutoUpdate=false});return g},
   quitar(g){scene.remove(g);g.traverse(o=>{if(o.isMesh)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}})}})

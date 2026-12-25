@@ -4,7 +4,9 @@
 
 ## Dónde retomar
 
-**25 dic · Plan oficial aprobado: [JUEGO.md](JUEGO.md).** Ciudad en bloques lista con `?mapa=ciudad`, preparada para crecer unas 50 veces. Probar siempre en el iPhone del usuario, no en su Mac: `?mapa=ciudad&prueba` recorre la ciudad sola con Oli y Nico y da un informe. Siguiente paso: La 13 terminada con la vuelta corta. Darío pesa 262.000 triángulos y Oli 141.000: empezar por ahí la optimización.
+**25 dic · Plan oficial aprobado: [JUEGO.md](JUEGO.md).** Ciudad en bloques lista con `?mapa=ciudad`, preparada para crecer unas 50 veces. Probar siempre en el iPhone del usuario, no en su Mac: `?mapa=ciudad&prueba` recorre la ciudad sola con Oli y Nico y da un informe. Siguiente paso: La 13 terminada con la vuelta corta. Darío pesa 262.000 triángulos y Oli 141.000: candidatos a aligerar.
+
+**25 dic · Primera medida de la ciudad en el iPhone del usuario** (iOS 18.7, 724x375 @3, Oli / Nico, en FPS): Esquina 33 / 32 · Disparar 32 / 33 · La 13 39 / 40 · Neón Sur 43 / 42 · Centro 42 / 42 · El Puerto 46 / 46 · Las Colinas 46 / 47. Sin tirones de más de 50 ms. Incluso la zona más vacía queda lejos de 60, así que aligerar solo a Darío no basta. Falta el desglose con `?mapa=ciudad&prueba=detalle`. Oli se dibujó a 1125x2304 con la pantalla en horizontal: corregido comprobando el tamaño del lienzo en cada imagen, por confirmar en el iPhone.
 
 **24 dic · Prueba en iPhone pendiente de resultado.** Nico y Oli integrados y con la luz del barrio. El usuario prioriza el rendimiento en su móvil, no en su Mac, y no quiere resolución automática. Abrir la práctica con `?prueba`: juega sola con ambos y muestra un informe para copiar. Con esos datos decidir la siguiente optimización.
 

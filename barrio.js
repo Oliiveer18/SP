@@ -507,6 +507,7 @@ const practice=document.documentElement.hasAttribute('data-practica')
 // ?mapa=ciudad abre la ciudad en bloques. ?mapa=x49 repite el plano para ensayar un mapa enorme.
 const mapa=practice&&new URLSearchParams(location.search).get('mapa'),conHombro=practice&&(!!mapa||new URLSearchParams(location.search).get('camara')==='hombro')
 let ciudad=null
+const bloques=[]
 let duck=false,stickDown=false
 const corre=zancada()
 function posture(){duck=!duck}
@@ -658,11 +659,13 @@ function update(dt){
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
 let dibujos=0
-const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]},ciudad:()=>ciudad,mira:a=>hombro?.mira(a)}):null
+const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld],...(mapa?{ciudad:bloques}:{})},ciudad:()=>ciudad,mira:a=>hombro?.mira(a)}):null
 function frame(t){
  requestAnimationFrame(frame)
  if(medir?.(t))return
- if(renderer.getPixelRatio()!==devicePixelRatio)resize()
+ // iOS puede avisar del cambio de tamaño antes de actualizar las medidas. Comprobar el lienzo en cada imagen.
+ const lienzo=renderer.domElement
+ if(renderer.getPixelRatio()!==devicePixelRatio||lienzo.width!==Math.floor(innerWidth*devicePixelRatio)||lienzo.height!==Math.floor(innerHeight*devicePixelRatio))resize()
  const raw=(t-last)/1000
  let dt=Math.min(.06,raw);last=t
  if(paused){
@@ -732,5 +735,5 @@ if(mapa){
  moviles.forEach(f=>f.car.visible=false)
  const luz=warm.intensity
  montarCiudad({scene,sun,player,renderer,copias:mapa==='x49'?[7,7]:[1,1],esquina:{solidos:solids.filter(s=>s[1]>-29&&s[2]-s[0]<20),coches:()=>quietos.map(({x,z})=>[x-2.3,z-.95,x+2.3,z+.95]),gente(v){personas.forEach(o=>o.visible=v)},mostrar(v){grupo.forEach(o=>o.visible=v);warm.intensity=v?luz:0}}})
-  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30));arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
+  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30));bloques.push(...scene.children.filter(o=>o.userData.sector));arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
 }else arrancar()
