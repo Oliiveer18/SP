@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // En Three r170, PCF de radio 1 + NearestFilter lee 17 veces solo 9 texeles.
 // Conservar la ponderación exacta de las muestras que caen en el mismo texel.
-export function pcfNativo(renderer,sol){
+export function pcfNativo(renderer,sol,rapido=false){
  const mapa=sol.shadow.mapSize
  if(renderer.shadowMap.type!==T.PCFShadowMap||sol.shadow.radius!==1||
     mapa.x!==2048||mapa.y!==2048)return
@@ -22,16 +22,29 @@ export function pcfNativo(renderer,sol){
   vec2 v=vec2(0.0,texelSize.y*side.y);
   float z=shadowCoord.z;
   float center=texture2DCompare(shadowMap,origin,z);
+  float corner=texture2DCompare(shadowMap,origin+u+v,z);
+  float a=texture2DCompare(shadowMap,origin-u-v,z);
+  float b=texture2DCompare(shadowMap,origin-u+v,z);
+  float c=texture2DCompare(shadowMap,origin+u-v,z);
+  float todos=center+corner+a+b+c;
+  // Lejos del borde de una sombra, el centro y las cuatro esquinas coinciden y bastan.
+  if(${rapido}&&(todos<.5||todos>4.5))shadow=todos*.2;else{
   float east=texture2DCompare(shadowMap,origin+u,z);
   float north=texture2DCompare(shadowMap,origin+v,z);
-  float corner=texture2DCompare(shadowMap,origin+u+v,z);
   shadow=(4.0*center+3.0*(east+north)+2.0*corner
       +texture2DCompare(shadowMap,origin-u,z)
       +texture2DCompare(shadowMap,origin-v,z)
-      +texture2DCompare(shadowMap,origin-u+v,z)
-      +texture2DCompare(shadowMap,origin+u-v,z)
-      +texture2DCompare(shadowMap,origin-u-v,z))*(1.0/17.0);
+      +a+b+c)*(1.0/17.0);}
  `+src.slice(end)
+}
+
+// No calcular una luz que llega a cero: fuera del alcance del brasero o en plena sombra. La imagen es idéntica.
+export function lucesJustas(){
+ const llamada='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'
+ const partes=T.ShaderChunk.lights_fragment_begin.split(llamada)
+ if(partes.length!==4)return false
+ T.ShaderChunk.lights_fragment_begin=partes[0]+'if ( directLight.visible ) '+llamada+partes[1]+llamada+partes[2]+'if ( any( greaterThan( directLight.color, vec3( 0.0 ) ) ) ) '+llamada+partes[3]
+ return true
 }
 
 import {BufferGeometry,BufferAttribute,Mesh,ShaderMaterial,AlwaysDepth,DoubleSide,Matrix4,Vector3} from 'three'

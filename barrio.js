@@ -9,7 +9,8 @@ const vec=(...a)=>new T.Vector3(...a),{sin,cos}=Math
 import {flota} from './motores.js'
 import {vecinos} from './vecinos.js'
 import {detalle} from './detalle.js'
-import {pcfNativo,regiones,visibilidad} from './rendimiento.js'
+import {ligeros} from './aligerar.js'
+import {lucesJustas,pcfNativo,regiones,visibilidad} from './rendimiento.js'
 import {medicion} from './medicion.js'
 import {camaraHombro,zancada} from './camara-hombro.js'
 import {ciudad as montarCiudad} from './ciudad/ciudad.js'
@@ -529,7 +530,8 @@ renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderO
 // La misma sombra de contacto que los vecinos.
 const groundShadow=floor(0,0,0,1.51,.928,shadow)
 scene.add(groundShadow)
-pcfNativo(renderer,sun,scene)
+pcfNativo(renderer,sun,conHombro)
+if(conHombro)lucesJustas()
 const refresh=conHombro?null:regiones(renderer,scene,camera,sun)
 const cull=visibilidad(camera,sun,staticWorld,[[player,2.52,1.35,2.52],[rival13.root,2.52,1.35,2.52],...fleet.cars.map(({car})=>[car,3.8,1.1,3.2]),...animatePeople.roots.map(o=>[o,1.38,1.35,1.38])])
 const fps=$('fps')
@@ -667,6 +669,7 @@ function update(dt){
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
 let dibujos=0
+const ligero=conHombro?ligeros([player,rival13.root]):null
 // Personas y coches que no se ven, ni ellos ni su sombra, no se dibujan. La sombra mide unas 1,6 veces la altura.
 const cuadro=new T.Frustum(),proyeccion=new T.Matrix4(),esfera=new T.Sphere(),figuras=[[rival13.root,4.6],...animatePeople.roots.map(o=>[o,4.6]),...fleet.cars.map(f=>[f.car,6])]
 function fueraDeCuadro(){
@@ -678,7 +681,7 @@ function fueraDeCuadro(){
   if(o.userData.capa!==capa){o.userData.capa=capa;o.traverse(m=>m.layers.set(capa))}
  }
 }
-const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]},luces:{sol:sun,brasero:warm},ciudad:()=>ciudad,mira:a=>hombro?.mira(a)}):null
+const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]},luces:{sol:sun,brasero:warm},ciudad:()=>ciudad,mira:a=>hombro?.mira(a),preparado:()=>!ligero?.pendientes,nota:()=>ligero?.fallo?'Mallas ligeras: no disponibles':''}):null
 function frame(t){
  requestAnimationFrame(frame)
  if(medir?.(t))return
@@ -704,7 +707,7 @@ function frame(t){
  groundShadow.position.copy(player.position);groundShadow.position.y+=.013
  if(hombro){
   hombro.encuadra(dt,game.fx.shake);dirtySize=false
-  fueraDeCuadro()
+  fueraDeCuadro();ligero.elige(vista.position)
   renderer.render(scene,vista);game.marker(vista)
   if(!$('load').hidden&&dibujos++)$('load').hidden=true
   return

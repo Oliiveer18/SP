@@ -10,7 +10,7 @@ export function resumen(d){
  const q=p=>o[Math.min(n-1,Math.floor(n*p))]
  return {fps:+(n*1000/total).toFixed(1),p50:+q(.5).toFixed(1),p95:+q(.95).toFixed(1),peor:+o[n-1].toFixed(0),tirones:d.filter(x=>x>50).length}
 }
-export function medicion({renderer,scene,camera,keys,player,press,update,grupos,luces={},ciudad=()=>null,mira=()=>{}}){
+export function medicion({renderer,scene,camera,keys,player,press,update,grupos,luces={},ciudad=()=>null,mira=()=>{},preparado=()=>true,nota=()=>''}){
  const params=new URLSearchParams(location.search)
  if(!params.has('prueba'))return null
  const fases=params.has('mapa')?porCiudad:normales
@@ -21,7 +21,7 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
  renderer.domElement.style.pointerEvents='none'
  const pantalla=()=>navigator.wakeLock?.request('screen').catch(()=>{});pantalla()
  const inicio=player.position.clone(),hechas={}
- let calientes=0,primera=0,fase=0,desde=0,antes=0,datos=[],tam='',fin=false,etapa=0,ocupado=false,viaje=0
+ let calientes=0,primera=0,fase=0,desde=0,antes=0,datos=[],tam='',fin=false,etapa=0,ocupado=false,viaje=0,lista=0
  const partes=[]
  const vertical=()=>matchMedia('(pointer:coarse) and (orientation:portrait)').matches
  function repetir(t){desde=t;datos=[];tam=innerWidth+'x'+innerHeight;const [,,x,y,g]=fases[fase];if(x===undefined)player.position.copy(inicio);else{ciudad().viajar({x,y});mira(g)}}
@@ -87,6 +87,7 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
    for(const [f,x] of Object.entries(r.fases))lineas.push(`${f}: ${x.fps} FPS · p95 ${x.p95} ms · peor ${x.peor} ms · tirones ${x.tirones}`)
   }
   if(extra.length)lineas.push('',...extra)
+  if(nota())lineas.push('',nota())
   const texto=lineas.join('\n');cartel.remove()
   const caja=document.createElement('div'),pre=document.createElement('pre'),boton=document.createElement('button')
   caja.id='informe'
@@ -103,7 +104,10 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos,
   if(vertical()||document.hidden){desde=0;return}
   // Esperar a que acabe el primer dibujo, que sube texturas y prepara materiales.
   primera||=t
-  if(calientes<20&&t-primera<4000){calientes=dt<200?calientes+1:0;cartel.textContent='Preparando la prueba…';return}
+  // Las mallas ligeras se preparan en segundo plano. Medir cuando estén, sin esperar más de medio minuto.
+  if(!preparado()&&t-primera<30000){cartel.textContent='Preparando los personajes…';calientes=0;return}
+  if(!lista)lista=t
+  if(calientes<20&&t-lista<4000){calientes=dt<200?calientes+1:0;cartel.textContent='Preparando la prueba…';return}
   if(ocupado)return true
   if(detalle){
    // Segunda medida en la zona más vacía: enseña el gasto que hay en todas partes.

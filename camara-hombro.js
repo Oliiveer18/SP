@@ -39,13 +39,13 @@ function cielo(scene){
  // Atardecer. El horizonte tiene el color de la niebla y el asfalto se funde con él.
  const m=new T.Mesh(new T.SphereGeometry(118,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
   uniforms:{bajo:{value:scene.fog.color},medio:{value:new T.Color(0x8a6f78)},alto:{value:new T.Color(0x344258)}},
-  vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}',
   fragmentShader:`varying vec3 v;uniform vec3 bajo,medio,alto;
   void main(){float h=normalize(v).y;
   gl_FragColor=vec4(mix(mix(bajo,medio,smoothstep(.0,.2,h)),alto,smoothstep(.12,.62,h)),1.);
   #include <colorspace_fragment>
   }`}))
- m.frustumCulled=false;m.renderOrder=-5;m.userData.cielo=true;scene.add(m);return m
+ m.frustumCulled=false;m.renderOrder=100;m.userData.cielo=true;scene.add(m);return m
 }
 const iconos={
  disparar:'<circle cx="12" cy="12" r="6"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',

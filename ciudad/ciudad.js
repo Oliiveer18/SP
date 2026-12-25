@@ -90,7 +90,7 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
    for(const [n,x,y,h] of d.l){const s=letrero(n);s.position.set(x,h+2.6,y);g.add(s)}
    scene.add(g);g.updateMatrixWorld(true);g.traverse(x=>{x.matrixAutoUpdate=false;x.matrixWorldAutoUpdate=false});return g},
   quitar(g){scene.remove(g);g.traverse(o=>{if(o.isMesh)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}})}})
- const mar=new T.Mesh(new T.PlaneGeometry(420,420),new T.MeshLambertMaterial({color:0x2b6f7c}));mar.rotation.x=-Math.PI/2;mar.position.y=-1.15;scene.add(mar)
+ const mar=new T.Mesh(new T.PlaneGeometry(420,420),new T.MeshLambertMaterial({color:0x2b6f7c}));mar.rotation.x=-Math.PI/2;mar.position.y=-1.15;mar.renderOrder=30;scene.add(mar)
  scene.fog.near=42;scene.fog.far=150
  // La luz sigue al jugador a saltos de un punto del mapa de sombras, para que no tiemblen.
  const dir=new T.Vector3(12,13,16).normalize(),der=new T.Vector3().crossVectors(new T.Vector3(0,1,0),dir).normalize(),arr=new T.Vector3().crossVectors(dir,der),pto=new T.Vector3(),q=44/2048

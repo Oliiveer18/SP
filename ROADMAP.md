@@ -10,6 +10,13 @@
 
 **25 dic · Pantalla completa y primer recorte, sin comprobar en dispositivo.** El usuario vio que el juego no llenaba la pantalla: faltaba `viewport-fit=cover` y solo se usaban 724 de 812 puntos. El lienzo toma ahora su medida real con un `ResizeObserver`. Al hombro no se conserva la imagen anterior ni se mezcla con la página, y no se dibuja a quien queda fuera de cuadro junto con su sombra. `?mapa=ciudad&prueba=detalle` mide ahora también Las Colinas y separa luz, sombras, brasero y cielo.
 
+**25 dic · Desglose a pantalla completa (2436x1125) y recortes, a la espera de una única prueba final.** Esquina 30,6 ms y Las Colinas 22,0 ms por imagen. En Las Colinas: Oli 8,0 ms, ciudad 5,4, sombras 4,4, cielo 2,1, brasero 1,1. La pantalla completa queda confirmada por la medida de 812x375. Recortes, solo con la cámara al hombro y sin bajar la resolución:
+
+- `aligerar.js` prepara en segundo plano mallas ligeras del jugador y de Darío. Desviación máxima de 1 mm, menos de un píxel a la distancia de juego; de cerca vuelve la malla completa. Oli pasa de 138.000 a 82.000 triángulos y Nico de 248.000 a 132.000; en la sombra, 17.000 y 25.000. No mueve vértices ni cambia materiales.
+- `lucesJustas` no calcula luces que llegan a cero. `pcfNativo` usa 5 muestras en vez de 9 lejos del borde de una sombra. El cielo se dibuja al final.
+
+No visto en navegador: el usuario comprueba en su iPhone con `?mapa=ciudad&prueba`. Acordado con él: si no se llega a 60, explicar qué habría que sacrificar en vez de pedir más pruebas.
+
 **24 dic · Prueba en iPhone pendiente de resultado.** Nico y Oli integrados y con la luz del barrio. El usuario prioriza el rendimiento en su móvil, no en su Mac, y no quiere resolución automática. Abrir la práctica con `?prueba`: juega sola con ambos y muestra un informe para copiar. Con esos datos decidir la siguiente optimización.
 
 ## Historial del taller
