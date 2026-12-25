@@ -49,10 +49,27 @@ Archivos: `ciudad/generar.mjs` convierte el plano en sectores, `ciudad/mundo.js`
 
 Pendiente para mapas muy grandes: guardar qué ha cambiado en cada sector, y vecinos y tráfico que aparezcan alrededor del jugador.
 
+## Regla de calidad
+
+**La calidad visual no se baja nunca por rendimiento** (decisión del usuario, 25 dic): ni resolución, ni sombras, ni luz, ni materiales. Solo optimizaciones que no se vean.
+
+## La vuelta corta, primera versión
+
+Se juega en `?mapa=ciudad`. Vega avisa de un paquete, Oli va a por él, vuelve al Taller Sur y Rafa lo guarda.
+
+- **Seis sitios** en La 13, Neón Sur, Centro y El Puerto. El pago sube con la distancia, el riesgo de la zona y la racha (hasta +50 %). Llegar dentro del plazo da un 25 % más.
+- **Darío** sale a por el paquete a partir del segundo encargo. Se le puede dejar atrás corriendo, tumbar o registrar. El taller es zona segura.
+- **Al caer** se pierde el paquete, el 30 % del efectivo encima y las piezas de la tabla de riesgo según dónde caiga. Lo guardado no se toca y se recuerda al cerrar el juego.
+- Con el paquete encima no se puede viajar por el mapa.
+
+Reglas en `encargos.mjs`, pantalla en `ciudad/encargo.js`, sitios y textos en `ciudad/plano.json`. `prueba-vuelta.mjs` juega doce encargos, una derrota y una defensa sin gráficos.
+
+Falta: en qué gastar el dinero, la bolsa a la espalda de Oli, más rivales que Darío y las voces.
+
 ## Orden de trabajo
 
 1. **Ciudad en bloques**, recorrible con Oli y Nico. Hecha, pendiente de que el usuario la pruebe en su iPhone.
-2. **La 13 terminada con la vuelta corta**, fluida en iPhone. Hoy unos 35 FPS; objetivo 60.
+2. **La 13 terminada con la vuelta corta**, fluida en iPhone. Vuelta corta jugable, pendiente de que el usuario la pruebe. El acabado de La 13 sigue pendiente. Rendimiento medido: 33–47 FPS.
 3. Primer golpe grande, con policía y coches.
 4. El Puerto, Neón Sur, Centro y Las Colinas, uno a uno, con bandas y casa mejorable.
 5. En línea: 2 jugadores robando de verdad, luego 4, 8 y 16.

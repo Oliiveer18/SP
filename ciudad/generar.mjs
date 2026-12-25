@@ -79,7 +79,8 @@ export function generar(plano){
  const lista=[...sectores.values()],xs=lista.map(s=>s.i),ys=lista.map(s=>s.j)
  const indice={version:1,sector:S,origen:plano.origen,sectores:lista.map(s=>[s.i,s.j]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),
   caja:[Math.min(...xs),Math.min(...ys),Math.max(...xs)+1,Math.max(...ys)+1],tierra:plano.tierra,arena:plano.arena||[],muelles:plano.muelles||[],
-  zonas:plano.zonas.map(({nombre,nota,rect,color})=>({nombre,nota,rect,color})),vias:R.map(r=>r.map(r1)),
+  encargos:plano.encargos||[],
+  zonas:plano.zonas.map(({id,nombre,nota,rect,color})=>({id,nombre,nota,rect,color})),vias:R.map(r=>r.map(r1)),
   lugares:lugares.map(l=>({n:l.n,x:l.rect?(l.rect[0]+l.rect[2])/2:l.x,y:l.rect?l.rect[3]+3.5:l.y}))}
  return {indice,sectores:lista}
 }

@@ -14,6 +14,7 @@ import {lucesJustas,pcfNativo,regiones,visibilidad} from './rendimiento.js'
 import {medicion} from './medicion.js'
 import {camaraHombro,zancada} from './camara-hombro.js'
 import {ciudad as montarCiudad} from './ciudad/ciudad.js'
+import {encargo} from './ciudad/encargo.js'
 import {acabados} from './acabados.js'
 const hd=acabados()
 import * as T from 'three'
@@ -509,7 +510,8 @@ const keys=new Set()
 const practice=document.documentElement.hasAttribute('data-practica')
 // ?mapa=ciudad abre la ciudad en bloques. ?mapa=x49 repite el plano para ensayar un mapa enorme.
 const mapa=practice&&new URLSearchParams(location.search).get('mapa'),conHombro=practice&&(!!mapa||new URLSearchParams(location.search).get('camara')==='hombro')
-let ciudad=null
+let ciudad=null,trabajo=null
+const urbana=!!mapa&&!new URLSearchParams(location.search).has('prueba')
 let duck=false,stickDown=false
 const corre=zancada()
 function posture(){duck=!duck}
@@ -524,7 +526,7 @@ if(practice){
  const label=document.createElement('span')
  label.id='rounds';$('hud').append(label)
 }
-const game=partida(api,nico13,rival13,keys,()=>{dirtySize=true})
+const game=partida(api,nico13,rival13,keys,()=>{dirtySize=true},urbana)
 // Dibujar los elementos opacos delanteros antes que las superficies extensas del fondo.
 renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||Math.floor(a.z*100)-Math.floor(b.z*100)||a.material.id-b.material.id||a.id-b.id)
 // La misma sombra de contacto que los vecinos.
@@ -616,7 +618,7 @@ function update(dt){
    touch.clear()
   }
  }
- if(ciudad){ciudad.mando(pad);ciudad.actualizar(dt,hombro.giro);if(ciudad.abierto){touch.clear();return}}
+ if(ciudad){ciudad.mando(pad);ciudad.actualizar(dt,hombro.giro);trabajo?.actualizar(dt);if(ciudad.abierto){touch.clear();return}}
  game.fx.tick(dt)
  if(game.fx.freeze>0)return
  if(practice&&pad&&!document.documentElement.classList.contains('started'))touch.start()
@@ -708,7 +710,7 @@ function frame(t){
  if(hombro){
   hombro.encuadra(dt,game.fx.shake);dirtySize=false
   fueraDeCuadro();ligero.elige(vista.position)
-  renderer.render(scene,vista);game.marker(vista)
+  renderer.render(scene,vista);game.marker(vista);trabajo?.marca(vista)
   if(!$('load').hidden&&dibujos++)$('load').hidden=true
   return
  }
@@ -757,5 +759,7 @@ if(mapa){
  moviles.forEach(f=>f.car.visible=false)
  const luz=warm.intensity
  montarCiudad({scene,sun,player,renderer,copias:mapa==='x49'?[7,7]:[1,1],esquina:{solidos:solids.filter(s=>s[1]>-29&&s[2]-s[0]<20),coches:()=>quietos.map(({x,z})=>[x-2.3,z-.95,x+2.3,z+.95]),gente(v){personas.forEach(o=>o.visible=v)},mostrar(v){grupo.forEach(o=>o.visible=v);warm.intensity=v?luz:0}}})
-  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30));arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
+  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30))
+   if(urbana)trabajo=encargo({ciudad:c,game,api,scene,player,rival:rival13.root,keys,sitios:c.encargos,origen:c.origen,fuera:(x,z)=>!cuadro.intersectsSphere(new T.Sphere(V(x,1,z),1.6))})
+   arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
 }else arrancar()

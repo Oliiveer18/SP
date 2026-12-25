@@ -117,6 +117,11 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
  function dibujaMini(giro){
   const x=player.position.x+OX,y=player.position.z+OZ,z=1.05;cm.setTransform(1,0,0,1,0,0);cm.fillStyle='#12191d';cm.fillRect(0,0,208,208);cm.translate(104,104);cm.rotate(giro);cm.scale(z,z);cm.translate(-x,-y)
   for(let i=Math.floor((x-140)/ancho);i<=Math.floor((x+140)/ancho);i++)for(let j=Math.floor((y-140)/alto);j<=Math.floor((y+140)/alto);j++)if(i>=0&&j>=0&&i<copias[0]&&j<copias[1])cm.drawImage(hoja,i*ancho,j*alto,ancho,alto)
+  // Objetivos: dentro del círculo o en el borde, hacia donde quedan.
+  for(const o of yo.metas){
+   const a=(o.x-player.position.x)*z,b=(o.z-player.position.z)*z,l=Math.hypot(a,b),k=l>88?88/l:1,u=(a*Math.cos(giro)-b*Math.sin(giro))*k,w=(a*Math.sin(giro)+b*Math.cos(giro))*k
+   cm.setTransform(1,0,0,1,104+u,104+w);cm.beginPath();cm.arc(0,0,9,0,7);cm.fillStyle=o.c;cm.fill();cm.lineWidth=3;cm.strokeStyle='#101818';cm.stroke()
+  }
   cm.setTransform(1,0,0,1,104,104);cm.fillStyle='#fff';cm.strokeStyle='#000';cm.lineWidth=3;cm.beginPath();cm.moveTo(0,-12);cm.lineTo(9,10);cm.lineTo(0,5);cm.lineTo(-9,10);cm.closePath();cm.stroke();cm.fill()
  }
  const lienzo=plano.firstChild,lista=plano.lastChild;let sel=0
@@ -128,6 +133,7 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
   const f=devicePixelRatio;c.textAlign='center';c.font=`italic 900 ${13*f}px Arial`;c.lineWidth=4*f;c.strokeStyle='#000a';c.fillStyle='#fff4e3'
   if(copias[0]===1)for(const z of indice.zonas){const x=dx+(z.rect[0]+z.rect[2])/2*k,y=dy+(z.rect[1]+16)*k;c.strokeText(z.nombre.toUpperCase(),x,y);c.fillText(z.nombre.toUpperCase(),x,y)}
   sitios.forEach((l,i)=>{c.beginPath();c.arc(dx+l.x*k,dy+l.y*k,(i===sel?7:4)*f,0,7);c.fillStyle=i===sel?'#ffd23f':'#fff4e3';c.fill()})
+  for(const o of yo.metas){c.beginPath();c.arc(dx+(o.x+OX)*k,dy+(o.z+OZ)*k,8*f,0,7);c.fillStyle=o.c;c.fill();c.lineWidth=3*f;c.strokeStyle='#101818';c.stroke()}
   c.fillStyle='#ff4a2a';c.beginPath();c.arc(dx+(player.position.x+OX)*k,dy+(player.position.z+OZ)*k,7*f,0,7);c.fill();c.lineWidth=2*f;c.strokeStyle='#fff';c.stroke()
  }
  function dibujaLista(){
@@ -136,11 +142,14 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
   const b=document.createElement('button');b.textContent='Cerrar el mapa';b.onclick=()=>abrir(false);lista.insertBefore(b,lista.children[2]);lista.querySelector('.sel')?.scrollIntoView({block:'nearest'})
  }
  function abrir(si){plano.hidden=!si;if(si){document.exitPointerLock?.();dibujaLista();dibujaPlano()}}
- function viajar(l){abrir(false);quieto={x:l.x-OX,z:l.y-OZ};player.position.set(quieto.x,.17,quieto.z)}
+ function viajar(l){
+  abrir(false);const no=yo.veto?.();if(no){cartel.innerHTML='<b>AHORA NO</b>'+no;cartel.style.opacity=1;clearTimeout(reloj);reloj=setTimeout(()=>cartel.style.opacity=0,2800);return}
+  quieto={x:l.x-OX,z:l.y-OZ};player.position.set(quieto.x,.17,quieto.z)}
  mini.onclick=()=>abrir(true);lienzo.onclick=e=>{const b=lienzo.getBoundingClientRect(),[k,dx,dy]=plano.escala,f=devicePixelRatio;viajar({x:((e.clientX-b.left)*f-dx)/k,y:((e.clientY-b.top)*f-dy)/k})}
  addEventListener('resize',()=>{if(!plano.hidden)dibujaPlano()})
  let antes={}
- return {
+ const yo={
+  veto:null,metas:[],encargos:indice.encargos||[],origen:indice.origen,zona:()=>zona(player.position.x+OX,player.position.z+OZ)?.id,
   libre,mundo:m,viajar,muros:()=>muros,get abierto(){return !plano.hidden},get listo(){return !quieto&&!pendientes},abrir,
   // Mapa con la cruceta: arriba abre, izquierda y derecha eligen, ✕ viaja, ○ cierra.
   mando(pad){const d=i=>!!pad?.buttons[i]?.pressed,s={u:d(12),l:d(14),r:d(15),a:d(0),b:d(1)},e=k=>s[k]&&!antes[k]
@@ -159,7 +168,8 @@ export async function ciudad({scene,sun,player,renderer,esquina,base='ciudad/',c
    if(vivos!==gente){gente=vivos;esquina.gente(vivos)}
    document.documentElement.classList.toggle('lejos',Math.hypot(p.x-2,p.z-2)>24)
    const z=zona(cx,cy);if(z&&z.nombre!==zonaVista){zonaVista=z.nombre;cartel.innerHTML=`<b>${z.nombre.toUpperCase()}</b>${z.nota}`;cartel.style.opacity=1;clearTimeout(reloj);reloj=setTimeout(()=>cartel.style.opacity=0,2800)}
-   const firma=(p.x*2|0)+'/'+(p.z*2|0)+'/'+Math.round(giro*40)
+   const firma=(p.x*2|0)+'/'+(p.z*2|0)+'/'+Math.round(giro*40)+yo.metas.map(o=>'/'+(o.x|0)+','+(o.z|0)+o.c).join('')
    if((turno=(turno+1)%4)===0&&firma!==dibujado){dibujado=firma;dibujaMini(giro)}return falta
   }}
+ return yo
 }

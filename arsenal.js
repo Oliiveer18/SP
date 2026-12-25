@@ -71,14 +71,14 @@ export function arsenal(api,actor){
   $('energyFill').style.transform='scaleX('+energy/100+')'
   $('energy').classList.toggle('low',lock)
  }
- function shot(facing,d,valid,enabled){
+ function shot(facing,d,valid,enabled,alcance=7){
   if(!index||!enabled||!trigger||cool>0||swap>0||delay>0||lock||reload)return 0
   const def=modelos[index]
   if(!practice&&energy<def.coste){lock=true;reload=.001;queued=0;return 0}
   if(practice)rounds[index]--
   else energy-=def.coste
   cool=def.pausa;queued=0;flash=.101;lift=1
-  const hit=valid&&d<7&&(pending?pending.hit:facing>.965)
+  const hit=valid&&d<alcance&&(pending?pending.hit:facing>.965)
   sound(def.sonido)
   if(hit)sound('spark',Math.sin(actor.root.rotation.y)*d)
   return hit?def.puntos:0

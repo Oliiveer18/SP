@@ -57,3 +57,5 @@ En partida y práctica, M o L3 alterna la cámara urbana y la original. La rueda
 ### Ciudad en bloques
 
 Abre la práctica con `?mapa=ciudad`. Añade `&nico` para cambiar de personaje, `&fps` para ver la fluidez o `&prueba` para la prueba automática. Toca el minimapa para abrir el mapa y viajar a cualquier sitio. Con mando, cruceta arriba abre el mapa, izquierda y derecha eligen, ✕ viaja y ○ cierra. Necesita servidor: no funciona abriendo el archivo directamente.
+
+En la ciudad hay encargos: ve al paquete, mantén **E**, **□** o el botón de la pantalla para cogerlo, y llévalo al Taller Sur. El minimapa marca el paquete en amarillo, el taller en verde y a Darío en rojo cuando te persigue.

@@ -2,9 +2,11 @@ import {separarLibres} from './espacio-corporal.js'
 import {arsenal} from './arsenal.js'
 import {transicion} from './transicion.js'
 import {gesto,impacto} from './gestos.js'
-import {nueva,en,cambiar,recoger,perder,guardar} from './patrimonio.mjs'
+import {nueva,en,cambiar,recoger,perder,guardar,depositar} from './patrimonio.mjs'
+import {rumbo} from './encargos.mjs'
 const $=id=>document.getElementById(id),precio=n=>n.toLocaleString('es-ES')+' $',key='santaPalma.la13.partida.1'
-export function partida(api,nico,dario,keys,redraw){
+// urbana: partida en la ciudad, con encargos y guardado propio.
+export function partida(api,nico,dario,keys,redraw,urbana=false){
  const {scene,at,B,C,group,steel,bone,lit,sign,soft,batchParts,V}=api
  const weapons=arsenal(api,nico),enlazar=transicion(nico.m)
  const caja=group(-9.45,.17,1.08,scene)
@@ -24,9 +26,13 @@ export function partida(api,nico,dario,keys,redraw){
  r.set(2.19,.17,2.19);dario.root.rotation.y=-1.38
  const practice=document.documentElement.hasAttribute("data-practica")
  if(practice)$('restartRound').onclick=()=>location.reload()
+ const guarda=urbana||!practice,clave=urbana?'santaPalma.la13.ciudad.1':key
  let s,volatile=false
- try{if(!practice)s=JSON.parse(localStorage.getItem(key))}catch{}
- if(!s?.objetos)s=nueva()
+ try{if(guarda)s=JSON.parse(localStorage.getItem(clave))}catch{}
+ if(!s?.objetos)s=nueva(urbana?'Oli':'Nico')
+ // Cerrar el juego con el paquete encima equivale a soltarlo.
+ s.paquete=0
+ let urbe=null,caza=false,lado=1,atasco=0
  let mode=en(s,'botín').length?'huida':'reto',hp=100,rhp=100,clock=0,attack=0,wind=0,cool=0,stun=0,hit=0,hold=0,remaining=0,protectedFor=0,menu='',index=0,rows=[],notice='',until=0,prev={},padMode=false
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near=()=>distance(p,caja.position)<2.27
  const say=(text,t=3)=>{notice=text;until=clock+t}
@@ -35,14 +41,15 @@ export function partida(api,nico,dario,keys,redraw){
   const worn=new Map()
   for(const a of en(s,'rival'))worn.set(a.tipo,a.id)
   dario.equip([...worn.values()])
-  try{if(!practice)localStorage.setItem(key,JSON.stringify(s))}catch{volatile=true}
-  $('cash').textContent=precio(s.efectivo)
+  try{if(guarda)localStorage.setItem(clave,JSON.stringify(s))}catch{volatile=true}
+  $('cash').textContent=urbana?precio(s.efectivo)+' encima · '+precio(s.banco)+' a salvo':precio(s.efectivo)
   $('count').textContent=en(s,'puesto').length+' / 3'
   redraw()
  }
  sync()
  function close(){menu='';$('bag').hidden=true;keys.clear();hold=0;redraw()}
  function open(type){
+  if(urbana)document.exitPointerLock?.()
   api.sound('ui');menu=type;index=0;keys.clear();panel()
  }
  function panel(){
@@ -88,6 +95,10 @@ export function partida(api,nico,dario,keys,redraw){
  }
  function action(){
   if(mode==='caído')return
+  if(near()&&urbe?.lleva){
+   depositar(s,urbe.entrega());hp=stamina=100;caza=false;sound('safe');sync()
+   if(mode!=='huida')return
+  }
   if(near()&&mode==='huida'){
    const [item]=en(s,'botín')
    if(guardar(s)){sound('safe');sync();reset();say('A salvo · '+item.nombre+'  +240 $',4);open('caja')}
@@ -124,7 +135,7 @@ export function partida(api,nico,dario,keys,redraw){
   const swap=edge('swap')||tapped.has('KeyV'),fire=edge('fire')||tapped.has('KeyJ')
   const slot=tapped.has('KeyZ')?0:tapped.has('KeyX')?1:tapped.has('KeyB')?2:null
   api.sound.tick(pad)
-  const refill=practice&&(tapped.has('KeyR')||edge('use')&&!near()&&mode!=='suelo')
+  const refill=practice&&(tapped.has('KeyR')||edge('use')&&!near()&&mode!=='suelo'&&!urbe?.cerca)
   tapped.clear()
   if(menu){
    if(edge('back')||bag)close()
@@ -191,17 +202,34 @@ export function partida(api,nico,dario,keys,redraw){
  }
  const escapeDir=V()
  let duration=.4,power=false,lastSpeed=0,bounceAt=.7
+ // En la esquina Darío no sale de la acera. En la ciudad va por donde haya suelo libre.
+ function lleva(x,z){
+  if(!urbe){r.x=Math.max(-8.2,Math.min(10.43,x));r.z=Math.max(2.02,Math.min(3.06,z));return}
+  if(urbe.libre(x,r.z))r.x=x
+  if(urbe.libre(r.x,z))r.z=z
+ }
+ // Punto hacia el que girar para rodear paredes y coches.
+ function esquina(q){
+  const [a,desvio]=rumbo(urbe.libre,r.x,r.z,Math.atan2(q.x-r.x,q.z-r.z),lado)
+  if(desvio)lado=Math.sign(desvio)*lado
+  return V(r.x+Math.sin(a)*2,0,r.z+Math.cos(a)*2)
+ }
  function update(dt,input,boxes,moving){
-  clock+=dt;const d=distance(p,r),lane=p.z>1.18
+  clock+=dt;const d=distance(p,r),lane=!!urbe||p.z>1.18
   attack=Math.max(0,attack-dt);stun=Math.max(0,stun-dt);hit=Math.max(0,hit-dt);cool-=dt;remaining-=dt;protectedFor-=dt;backoff-=dt
-  if(mode==='reto'&&lane&&d<2.8&&protectedFor<=0){mode='duelo';cool=.62;ready=0}
-  if(mode==='duelo'&&(!lane||d>(weapons.index?7:4.8)||near())){mode='reto';rhp=100;wind=0}
+  if(mode==='reto'&&lane&&!(urbe&&near())&&d<(urbe?.lleva?9:2.8)&&protectedFor<=0){mode='duelo';cool=.62;ready=0;caza=!!urbe?.lleva}
+  if(mode==='duelo'&&(!lane||d>(urbe?(caza?38:9):weapons.index?7:4.8)||near()||atasco>3)){if(caza&&!near())urbe?.perdido();mode='reto';rhp=100;wind=atasco=0;caza=false}
+  if(urbe&&mode==='reto')hp=Math.min(100,hp+dt*(near()?30:d>6?6:0))
+  // Mantener pulsado para recoger el paquete.
+  if(urbe&&mode!=='suelo'&&mode!=='caído'){
+   if(urbe.cerca&&input.using){hold+=dt;if(hold>=1.12){hold=0;urbe.coge()}}else hold=0
+  }
   const phase=1-attack/duration,contact=heavy?.53:.43
   const facing=(Math.sin(nico.root.rotation.y)*(r.x-p.x)+Math.cos(nico.root.rotation.y)*(r.z-p.z))/Math.max(.001,d)
   const available=(mode==='duelo'||mode==='reto')&&lane&&!near()&&protectedFor<=0
-  const damage=weapons.shot(input.cursor?Number(input.cursor.hit):facing,d,available,!dash&&!attack&&!hold&&mode!=='suelo'&&mode!=='caído')
+  const damage=weapons.shot(input.cursor?Number(input.cursor.hit):facing,d,available,!dash&&!attack&&!hold&&mode!=='suelo'&&mode!=='caído',urbe?24:7)
   if(damage){
-   mode='duelo';rhp=Math.max(0,rhp-damage);stun=damage>20?.18:.08
+   mode='duelo';caza=!!urbe;rhp=Math.max(0,rhp-damage);stun=damage>20?.18:.08
    fx.trigger(p,r,damage>20?.86:.54,input.pad)
    if(!rhp){mode='suelo';remaining=10;wind=0;ready=0}
   }
@@ -227,7 +255,7 @@ export function partida(api,nico,dario,keys,redraw){
    if(remaining<=0){p.set(-8.24,.17,2.38);reset();stamina=100;myFall=0}
   }else if(fighting||chase){
    const dest=lane?p:V(3.55,.17,1.72)
-   turn(dario,dest,dt)
+   turn(dario,urbe&&d>1.6?esquina(p):dest,dt)
    if(wind>0){
     wind-=dt
     if(wind<=0){
@@ -239,7 +267,7 @@ export function partida(api,nico,dario,keys,redraw){
       hit=defended?.09:.27;hp=Math.max(0,hp-(defended?3:25))
       fx.trigger(r,p,force,input.pad);sound(defended?'block':'hit',0,force)
       if(!hp){
-       const lostLoot=s.bolsa>0,{o,dinero}=perder(s);sync();mode='caído';remaining=2.3
+       const lostLoot=s.bolsa>0,caida=perder(s,Math.random,urbe?.piezas),{o,dinero}=caida;caza=false;sync();urbe?.cae(caida);mode='caído';remaining=2.3
        say('Derrota · −'+dinero+' $'+(o?' · Darío se llevó '+o.nombre:'')+(lostLoot?' · Botín perdido':''),5)
       }
      }
@@ -247,22 +275,30 @@ export function partida(api,nico,dario,keys,redraw){
    }else if(stun<=0&&enemyFall<.1){
     if(backoff>0&&d<1.6){speed=.61;relative=Math.PI}
     else if(lane&&d<1.21&&!near()&&cool<=0){wind=.48+Math.random()*.23;windTime=wind;other=-other;sound('swing',r.x-p.x)}
-    else if(distance(r,dest)>1.01)speed=chase?1.75:Math.min(1.09,.65+(d-1)*.52)
+    else if(distance(r,dest)>1.01)speed=chase||urbe&&d>2.6?1.75:Math.min(1.09,.65+(d-1)*.52)
     else if(cool>.35&&swing<=0){relative=Math.sin(clock*1.63)>0?1.57:-1.57;speed=.38}
    }
-  }else if(mode==='reto'&&Math.hypot(r.x-2.19,r.z-2.19)>.18){turn(dario,V(2.19,0,2.19),dt);speed=.85}
+  }else if(mode==='reto'&&Math.hypot(r.x-2.19,r.z-2.19)>.18){
+   const casa=V(2.19,0,2.19),falta=distance(r,casa)
+   // Lejos y sin nadie que le vea, vuelve directamente a su sitio.
+   if(urbe&&falta>12&&d>30)r.set(2.19,.17,2.19)
+   else{turn(dario,urbe&&falta>1.6?esquina(casa):casa,dt);speed=.85}
+  }
   swing=Math.max(0,swing-dt)
   ready=ease(ready,fighting&&wind<=0&&cool>.47&&rhp<75&&stun<=0?1:0)
   const v=dario.pose(dt,speed,clock,relative)*dt
   if(speed){
-   r.x=Math.max(-8.2,Math.min(10.43,r.x+Math.sin(dario.root.rotation.y+relative)*v))
-   r.z=Math.max(2.02,Math.min(3.06,r.z+Math.cos(dario.root.rotation.y+relative)*v))
+   const x=r.x,z=r.z;lleva(x+Math.sin(dario.root.rotation.y+relative)*v,z+Math.cos(dario.root.rotation.y+relative)*v)
+   atasco=urbe&&fighting&&d>4&&Math.hypot(r.x-x,r.z-z)<v*.25?atasco+dt:Math.max(0,atasco-dt)
   }
   if((fighting||chase)&&d<.8){
-   r.x=Math.max(-8.2,Math.min(10.43,r.x+((r.x-p.x)/(d||1)||1)*(.8-d)))
-   r.z=Math.max(2.02,Math.min(3.06,r.z+(r.z-p.z)*(.8-d)/(d||1)))
+   lleva(r.x+((r.x-p.x)/(d||1)||1)*(.8-d),r.z+(r.z-p.z)*(.8-d)/(d||1))
   }
-  if(stun>.1&&fighting)r.x=Math.max(-8.2,Math.min(10.43,r.x+Math.sign(r.x-p.x)*stun*dt*2.9))
+  if(stun>.1&&fighting){
+   if(urbe)lleva(r.x+(r.x-p.x)/(d||1)*stun*dt*2.9,r.z+(r.z-p.z)/(d||1)*stun*dt*2.9)
+   else lleva(r.x+Math.sign(r.x-p.x)*stun*dt*2.9,r.z)
+  }
+  if(urbe)r.y=urbe.altura(r.x,r.z)
   const down=mode==='suelo'||mode==='huida'&&remaining>.88
   const old=enemyFall,was=myFall
   enemyFall=clamp(enemyFall+dt*(down?2.45:-1.49));myFall=clamp(myFall+dt*(mode==='caído'&&remaining>.71?2.36:-1.6))
@@ -278,7 +314,7 @@ export function partida(api,nico,dario,keys,redraw){
   nico.m.torso.rotation.x+=.12*fatigue+.08*(1-hp/100)
   nico.m.head.rotation.x+=.09*fatigue*Math.sin(clock*5)
   dario.m.torso.rotation.z+=.09*(1-rhp/100)*(1-enemyFall)
-  weapons.pose(dt,r,!attack&&!charge&&!hold&&!myFall&&!dash&&block<.4,boxes,available&&d<7&&facing>.965,input.cursor)
+  weapons.pose(dt,r,!attack&&!charge&&!hold&&!myFall&&!dash&&block<.4,boxes,available&&d<(urbe?24:7)&&facing>.965,input.cursor)
   if(!weapons.active)separarLibres(nico.m)
   enlazar(dt,weapons.active?weapons.index:0,weapons.active?weapons.mount:null)
   separarLibres(dario.m)
@@ -311,7 +347,7 @@ export function partida(api,nico,dario,keys,redraw){
  const point=V()
  function marker(camera){
   weapons.marker(camera)
-  const home=mode==='huida'||near()||mode==='caído'
+  const home=!urbe&&(mode==='huida'||near()||mode==='caído')
   point.copy(home?caja.position:r);point.y+=home?1.72:mode==='suelo'?.65:2.37;point.project(camera)
   // En perspectiva, lo que queda detrás se proyecta invertido.
   if(point.z>1){point.x=point.x<0?2:-2;point.y=0}
@@ -320,5 +356,18 @@ export function partida(api,nico,dario,keys,redraw){
   put('who',(x<56?'◀ ':'')+(home?'CAJA':'DARÍO')+' · '+Math.ceil(distance(p,home?caja.position:r))+' m'+(x>innerWidth-56?' ▶':''))
   $('enemy').parentElement.hidden=home
  }
- return {controls,update,keydown,marker,prepare,fx,get arma(){return weapons.index},get tiro(){return weapons.lift},get focus(){return mode==='duelo'?r:null},get crowd(){return mode==='duelo'||mode==='suelo'?r:null},get menu(){return !!menu},get blocked(){return mode==='caído'||hold>0}}
+ // Lo que hace el botón de acción en este momento.
+ function accion(){
+  if(!urbe||mode==='caído')return ''
+  if(mode==='suelo')return distance(p,r)<2.05?'Mantén para registrar a Darío':''
+  if(near())return urbe.lleva?'Guardar el paquete':mode==='huida'?'Guardar el botín':'Caja fuerte'
+  return urbe.cerca?'Mantén para coger el paquete':''
+ }
+ const ciudad=u=>{urbe=u}
+ const carga=v=>{s.paquete=v;sync()}
+ function persigue(x,z){
+  if(mode!=='reto'||near())return false
+  r.set(x,urbe.altura(x,z),z);mode='duelo';caza=true;cool=.6;rhp=100;wind=stun=atasco=ready=0;return true
+ }
+ return {ciudad,carga,persigue,get accion(){return accion()},get progreso(){return Math.min(100,hold/1.12*100)},get cazado(){return caza&&mode==='duelo'||mode==='huida'&&remaining<=0},get enCasa(){return near()},get modo(){return mode},get bienes(){return s},controls,update,keydown,marker,prepare,fx,get arma(){return weapons.index},get tiro(){return weapons.lift},get focus(){return mode==='duelo'?r:null},get crowd(){return (mode==='duelo'||mode==='suelo')&&(!urbe||Math.abs(r.x)<14&&Math.abs(r.z)<6)?r:null},get menu(){return !!menu},get blocked(){return mode==='caído'||hold>0}}
 }

@@ -17,6 +17,10 @@
 
 No visto en navegador: el usuario comprueba en su iPhone con `?mapa=ciudad&prueba`. Acordado con él: si no se llega a 60, explicar qué habría que sacrificar en vez de pedir más pruebas.
 
+**25 dic · Resultado final en iPhone:** 33 FPS en la esquina, 41 en La 13, 43 en Neón Sur y Centro, 45 en El Puerto y 47 en Las Colinas, casi igual que antes. El usuario decide no sacrificar nada: **la calidad visual no se baja nunca**. No pedir más pruebas de rendimiento por ahora. Siguiente vía sin pérdida: luz de los edificios calculada de antemano al terminar La 13.
+
+**25 dic · Vuelta corta jugable** en `?mapa=ciudad`, descrita en [JUEGO.md](JUEGO.md). Comprobada con una simulación, no en pantalla.
+
 **24 dic · Prueba en iPhone pendiente de resultado.** Nico y Oli integrados y con la luz del barrio. El usuario prioriza el rendimiento en su móvil, no en su Mac, y no quiere resolución automática. Abrir la práctica con `?prueba`: juega sola con ambos y muestra un informe para copiar. Con esos datos decidir la siguiente optimización.
 
 ## Historial del taller

@@ -34,5 +34,13 @@
   {"n": "Mansión de la familia rica", "rect": [424, 74, 470, 104], "alto": 10, "tono": "#d9cdb4"},
   {"n": "Embarcadero", "x": 340, "y": 396},
   {"n": "Paseo de la playa", "x": 100, "y": 388}
+ ],
+ "encargos": [
+  {"n": "el callejón de La 13", "x": 305.4, "y": 205, "zona": "la13", "aviso": "Hay una bolsa sin dueño en el callejón del norte. Cógela antes de que pregunten."},
+  {"n": "la calle Alta", "x": 336, "y": 193.2, "zona": "la13", "aviso": "Un repartidor ha dejado algo en la calle Alta. Es tuyo si llegas primero."},
+  {"n": "el Club Neón", "x": 224, "y": 356, "zona": "neon", "aviso": "Del Club Neón ha salido una bolsa por la puerta de atrás. Es barrio enemigo."},
+  {"n": "el Casino", "x": 325, "y": 357.5, "zona": "neon", "aviso": "En el Casino alguien pagó una deuda y nadie la ha recogido. Ojo, es barrio enemigo."},
+  {"n": "la Comisaría", "x": 160, "y": 298, "zona": "centro", "aviso": "Han olvidado una bolsa delante de la Comisaría. Entra y sal sin hacer ruido."},
+  {"n": "los Almacenes", "x": 438, "y": 243.5, "zona": "puerto", "aviso": "Los de El Puerto han descargado de más en los Almacenes. Paga bien y se paga caro."}
  ]
 }

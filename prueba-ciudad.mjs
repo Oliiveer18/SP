@@ -14,6 +14,8 @@ async function llena(m,x,y){for(let n=0;n<400;n++){const f=m.actualizar(x,y);awa
  const cola=[(260/P)+(258/P)*w];visto[cola[0]]=1
  while(cola.length){const k=cola.pop(),a=k%w;for(const q of [a?k-1:-1,a<w-1?k+1:-1,k-w,k+w])if(q>=0&&q<w*h&&!visto[q]&&suelo[q]){visto[q]=1;cola.push(q)}}
  for(const l of indice.lugares){let ok=false;for(let a=-6;a<=6;a++)for(let b=-6;b<=6;b++)ok||=!!visto[Math.round(l.x/P)+a+(Math.round(l.y/P)+b)*w];assert(ok,'No se llega a '+l.n)}
+ // Cada encargo se puede alcanzar andando y está en la zona que dice.
+ for(const l of indice.encargos){let ok=false;for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)ok||=!!visto[Math.round(l.x/P)+a+(Math.round(l.y/P)+b)*w];assert(ok,'No se llega al encargo de '+l.n);const z=indice.zonas.find(z=>l.x>=z.rect[0]-5&&l.x<=z.rect[2]+5&&l.y>=z.rect[1]-5&&l.y<=z.rect[3]+5);assert.equal(z?.id,l.zona,l.n)}
  for(let a=0;a<w;a++)assert(!visto[a],'Hay una salida del mapa por el norte')
 }
 // La prueba automática del iPhone corre en línea recta: su camino tiene que estar despejado.
