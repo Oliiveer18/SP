@@ -2,6 +2,8 @@
 
 **24 de diciembre de 2026 · Nico y Oli integrados, con la luz del barrio.** Fases 4 y 5 aprobadas. Pendiente el resultado de la prueba automática en el iPhone del usuario (`?prueba`) y las mediciones en Windows. No reducir la resolución sin su permiso. No reiniciar el diseño.
 
+**En curso, 25 dic.** Cámara al hombro en prueba con `?camara=hombro`, pendiente de aprobación. Estado en [ROADMAP.md](ROADMAP.md). No sustituir la cámara actual sin permiso.
+
 ## Primeros cinco minutos
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.

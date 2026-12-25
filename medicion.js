@@ -64,7 +64,7 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos}
   const c=renderer.domElement,yo={carga:Math.round(carga),coste:coste(),tam:c.width+'x'+c.height,fases:hechas}
   let previo={};try{previo=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch{}
   const todo={...previo,[nombre]:yo}
-  if(!nico){location.replace('?nico&prueba#'+encodeURIComponent(JSON.stringify(todo)));return}
+  if(!nico){location.replace('?nico&prueba'+(params.has('camara')?'&camara='+params.get('camara'):'')+'#'+encodeURIComponent(JSON.stringify(todo)));return}
   informe(todo)
  }
  function informe(todo,extra=[]){

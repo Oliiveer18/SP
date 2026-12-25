@@ -129,7 +129,7 @@ export function arsenal(api,actor){
   pivot.copy(goal).project(camera)
   $('sight').style.transform='translate('+((pivot.x+1)*innerWidth/2-12)+'px,'+((1-pivot.y)*innerHeight/2-12)+'px)'
  }
- return {controls,pose,marker,shot,get index(){return index},get aiming(){return manual||cool>0},get alert(){return alertness>.5},get reloading(){return reload>0},get locked(){return lock},mount,get active(){return mount.visible}}
+ return {controls,pose,marker,shot,get lift(){return lift},get index(){return index},get aiming(){return manual||cool>0},get alert(){return alertness>.5},get reloading(){return reload>0},get locked(){return lock},mount,get active(){return mount.visible}}
 }
 
 // Identidad de la colección. Se dibuja una vez por modelo y se comparte

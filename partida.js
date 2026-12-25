@@ -178,7 +178,8 @@ export function partida(api,nico,dario,keys,redraw){
   block=ease(block,shield?1:0)
   if(!attack&&!dash&&!charge)stamina=Math.min(100,stamina+dt*(shield?2:22))
   const aim=input.look
-  const auto=(active||weapons.aiming&&mode==="reto"&&distance(p,r)<7&&p.z>1.18||mode==='suelo'&&input.using||mode==='huida'&&shield)
+  // Con cámara al hombro el cuerpo es libre. Solo encara a Darío al golpear de cerca o registrarle.
+  const auto=input.libre?active&&!weapons.index&&distance(p,r)<2.2&&(attack||charge||input.guard)||mode==='suelo'&&input.using:(active||weapons.aiming&&mode==="reto"&&distance(p,r)<7&&p.z>1.18||mode==='suelo'&&input.using||mode==='huida'&&shield)
   const face=input.cursor?(input.cursor.yaw??nico.root.rotation.y):aim!==null?aim+angle:auto?Math.atan2(r.x-p.x,r.z-p.z):mag>.01?Math.atan2(dir.x,dir.z):nico.root.rotation.y
   let yaw=nico.root.rotation.y
   if(free)yaw+=Math.atan2(Math.sin(face-yaw),Math.cos(face-yaw))*(1-Math.exp(-dt*(input.cursor?25:auto||aim!==null?22:16)))
@@ -311,10 +312,12 @@ export function partida(api,nico,dario,keys,redraw){
   weapons.marker(camera)
   const home=mode==='huida'||near()||mode==='caído'
   point.copy(home?caja.position:r);point.y+=home?1.72:mode==='suelo'?.65:2.37;point.project(camera)
+  // En perspectiva, lo que queda detrás se proyecta invertido.
+  if(point.z>1){point.x=point.x<0?2:-2;point.y=0}
   const el=$('marker'),x=(point.x+1)*innerWidth/2,y=(1-point.y)*innerHeight/2
   el.style.left=Math.max(66,Math.min(innerWidth-66,x))+'px';el.style.top=Math.max(92,Math.min(innerHeight-135,y))+'px'
   put('who',(x<56?'◀ ':'')+(home?'CAJA':'DARÍO')+' · '+Math.ceil(distance(p,home?caja.position:r))+' m'+(x>innerWidth-56?' ▶':''))
   $('enemy').parentElement.hidden=home
  }
- return {controls,update,keydown,marker,prepare,fx,get focus(){return mode==='duelo'?r:null},get crowd(){return mode==='duelo'||mode==='suelo'?r:null},get menu(){return !!menu},get blocked(){return mode==='caído'||hold>0}}
+ return {controls,update,keydown,marker,prepare,fx,get arma(){return weapons.index},get tiro(){return weapons.lift},get focus(){return mode==='duelo'?r:null},get crowd(){return mode==='duelo'||mode==='suelo'?r:null},get menu(){return !!menu},get blocked(){return mode==='caído'||hold>0}}
 }

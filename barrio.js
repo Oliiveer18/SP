@@ -11,6 +11,7 @@ import {vecinos} from './vecinos.js'
 import {detalle} from './detalle.js'
 import {pcfNativo,regiones,visibilidad} from './rendimiento.js'
 import {medicion} from './medicion.js'
+import {camaraHombro} from './camara-hombro.js'
 import {acabados} from './acabados.js'
 const hd=acabados()
 import * as T from 'three'
@@ -502,13 +503,14 @@ scene.add(player)
 player.position.set(-1.26,.17,2.4);player.rotation.y=1
 const keys=new Set()
 const practice=document.documentElement.hasAttribute('data-practica')
+const conHombro=practice&&new URLSearchParams(location.search).get('camara')==='hombro'
 let duck=false,stickDown=false
 function posture(){duck=!duck}
 if(practice){
  const name=document.querySelector('#hud strong')
  name.textContent=oliActivo?'OLI':'NICO'
  const link=document.createElement('a')
- link.href=oliActivo?'?nico':'?oli'
+ link.href=(oliActivo?'?nico':'?oli')+(conHombro?'&camara=hombro':'')
  link.textContent=oliActivo?'Cambiar a Nico':'Cambiar a Oli'
  link.id='cambiarActor'
  document.body.append(link)
@@ -522,7 +524,7 @@ renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderO
 const groundShadow=floor(0,0,0,1.51,.928,shadow)
 scene.add(groundShadow)
 pcfNativo(renderer,sun,scene)
-const refresh=regiones(renderer,scene,camera,sun)
+const refresh=conHombro?null:regiones(renderer,scene,camera,sun)
 const cull=visibilidad(camera,sun,staticWorld,[[player,2.52,1.35,2.52],[rival13.root,2.52,1.35,2.52],...fleet.cars.map(({car})=>[car,3.8,1.1,3.2]),...animatePeople.roots.map(o=>[o,1.38,1.35,1.38])])
 const fps=$('fps')
 let fpsHeld=false,connected=false
@@ -577,7 +579,9 @@ onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();drag=null}
 const canvas=$('world')
 const projectCursor=crearCursor()
 let clickTime=0,clicked
-const touch=practice?entrada(canvas,posture,keys,code=>game.keydown({code})):{x:0,z:0,run:false}
+const hombro=conHombro?camaraHombro({canvas,scene,keys,press:code=>game.keydown({code}),postura:posture,player,rival:rival13.root.position,vecinos:animatePeople.roots,m:nico13.m,sombra:groundShadow}):null
+const vista=hombro?hombro.camera:camera
+const touch=hombro?hombro.mando:practice?entrada(canvas,posture,keys,code=>game.keydown({code})):{x:0,z:0,run:false}
 if(!practice){
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,angle,tilt];canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{if(!drag)return;yaw=T.MathUtils.clamp(drag[2]+(e.clientX-drag[0])*.004,-.51,1.09);pitch=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.004,.29,1.08)}
@@ -601,8 +605,9 @@ function update(dt){
  if(game.fx.freeze>0)return
  if(practice&&pad&&!document.documentElement.classList.contains('started'))touch.start()
  const input=game.controls(dt,pad)
- if(touch.aim)input.aim=true
- if(practice){
+ if(touch.aim&&!hombro)input.aim=true
+ if(hombro&&!game.menu){hombro.entrada(input,pad,dt,game);angle=hombro.giro}
+ else if(practice){
   if(touch.click){clicked=touch.click;touch.click=null;clickTime=.36}
   if(!touch.mouse||input.look!==null||game.menu)clickTime=0
   const mouse=touch.aim||keys.has('KeyK')||keys.has('KeyJ')?touch.mouse:clickTime>0?clicked:null
@@ -621,7 +626,7 @@ function update(dt){
  const pressed=!!pad?.buttons[11]?.pressed
  if(pressed&&!stickDown)posture()
  stickDown=pressed
- const arrows=practice||!key('KeyK')
+ const arrows=!hombro&&(practice||!key('KeyK'))
  const x=touch.x+(arrows?key('ArrowRight')-key('ArrowLeft'):0)+key('KeyD')-key('KeyA')+axis(0),z=touch.z+(arrows?key('ArrowDown')-key('ArrowUp'):0)+key('KeyS')-key('KeyW')+axis(1)
  const p=player.position;let mag=Math.min(1,Math.hypot(x,z))
  dir.set(x*Math.cos(angle)+z*Math.sin(angle),0,z*Math.cos(angle)-x*Math.sin(angle)).normalize()
@@ -642,7 +647,7 @@ function update(dt){
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
 let dibujos=0
-const medir=practice?medicion({renderer,scene,camera,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]}}):null
+const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]}}):null
 function frame(t){
  requestAnimationFrame(frame)
  if(medir?.(t))return
@@ -665,6 +670,12 @@ function frame(t){
  if(!paused)update(dt)
  if((game.menu||game.fx.freeze>0)&&!dirtySize)return
  groundShadow.position.copy(player.position);groundShadow.position.y+=.013
+ if(hombro){
+  hombro.encuadra(dt,game.fx.shake);dirtySize=false
+  renderer.render(scene,vista);game.marker(vista)
+  if(!$('load').hidden&&dibujos++)$('load').hidden=true
+  return
+ }
  const ratio=innerWidth/innerHeight
  if(view===3)goal.copy(player.position).add(V(0,1,0)).add(ahead)
  else goal.set(...[[-.88,2.76,-.28],[-5.19,2.19,1],[5.74,1.02,-4.32]][view])
@@ -703,4 +714,4 @@ function frame(t){
 onresize=resize;resize();cameraMode(3)
 // Compilar todos los materiales a la vez antes del primer fotograma, también los de las piezas ocultas.
 const empezar=()=>requestAnimationFrame(frame)
-renderer.compileAsync(scene,camera).then(empezar,empezar)
+renderer.compileAsync(scene,vista).then(empezar,empezar)
