@@ -107,10 +107,10 @@ export function partida(api,nico,dario,keys,redraw){
   return false
  }
  function move(n){if(rows.length){index=(index+n+rows.length)%rows.length;highlight()}}
- // Con cámara al hombro, círculo agacha y ✕ esquiva.
+ // Con cámara al hombro, círculo agacha, ✕ esquiva y triángulo cambia de arma.
  function controls(dt,pad,alHombro=false){
   const down=i=>!!pad?.buttons[i]?.pressed
-  const state={restart:down(9),bag:down(3),use:down(2),hit:down(5),guard:down(4),swap:down(15),fire:down(7),aim:down(6),ok:down(0),back:down(1),up:down(12)||pad?.axes[1]<-.6,down:down(13)||pad?.axes[1]>.6}
+  const state={restart:down(9),bag:!alHombro&&down(3),use:down(2),hit:down(5),guard:down(4),swap:down(15)||alHombro&&down(3),fire:down(7),aim:down(6),ok:down(0),back:down(1),up:down(12)||pad?.axes[1]<-.6,down:down(13)||pad?.axes[1]>.6}
   const edge=k=>state[k]&&!prev[k]
   if(practice&&edge('restart'))location.reload()
   if(Object.keys(state).some(edge)||pad?.axes.some(x=>Math.abs(x)>.23))padMode=true

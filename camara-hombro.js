@@ -66,7 +66,7 @@ const estilo=`
 #punto i:nth-child(2){left:-17px}#punto i:nth-child(3){left:8px}#punto i:nth-child(4){top:-17px}#punto i:nth-child(5){top:8px}
 #punto.apunta i{opacity:1}#punto.blanco{color:#ff6a3c}#punto.tiro i:nth-child(2){transform:translateX(-6px)}#punto.tiro i:nth-child(3){transform:translateX(6px)}#punto.tiro i:nth-child(4){transform:translateY(-6px)}#punto.tiro i:nth-child(5){transform:translateY(6px)}
 #mandos,#palanca{display:none}
-#ayudaHombro{position:fixed;z-index:3;left:50%;bottom:58px;transform:translateX(-50%);background:#101818d9;border-radius:14px;padding:9px 16px;font:600 12px system-ui;color:#fff4e3;white-space:nowrap;pointer-events:none;transition:opacity .5s}
+#ayudaHombro{position:fixed;z-index:3;left:50%;bottom:58px;transform:translateX(-50%);background:#101818d9;border-radius:14px;padding:9px 16px;font:600 12px system-ui;color:#fff4e3;width:max-content;max-width:94vw;box-sizing:border-box;text-align:center;line-height:1.5;pointer-events:none;transition:opacity .5s}
 @media(pointer:coarse){
  #ayudaHombro{display:none}
  #mandos{display:block}
@@ -198,7 +198,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
   entrada(input,pad,dt,estado){
    if(!!pad!==conMando){
     conMando=!!pad;clearTimeout(reloj)
-    if(pad){ayuda.textContent='L3 correr · ○ agacharse · ✕ esquivar · L2 apuntar · R2 disparar · □ recargar · → arma';ayuda.style.opacity=1;reloj=setTimeout(()=>ayuda.style.opacity=0,9000)}
+    if(pad){ayuda.textContent='L3 correr · ○ agacharse · ✕ esquivar · L2 apuntar · R2 disparar · □ recargar · △ arma';ayuda.style.opacity=1;reloj=setTimeout(()=>ayuda.style.opacity=0,9000)}
     else ayuda.style.opacity=0
    }
    arma=estado.arma;tiempoTiro-=dt
