@@ -641,7 +641,8 @@ function update(dt){
  if(view===3)game.update(dt,input,activity,moving)
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
-const medir=practice?medicion({renderer,scene,camera,keys,player,press:code=>game.keydown({code})}):null
+let dibujos=0
+const medir=practice?medicion({renderer,scene,camera,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]}}):null
 function frame(t){
  requestAnimationFrame(frame)
  if(medir?.(t))return
@@ -696,7 +697,8 @@ function frame(t){
  for(const {x,z,h} of crowns)changes.push([x+.44,h,z,3.39,1.65,3.39])
  refresh(changes,paused||dirtySize);dirtySize=false
  cull();renderer.render(scene,camera);game.marker(camera)
- if(!$('load').hidden)$('load').hidden=true
+ // El primer dibujo sube las texturas y puede tardar. Mantener la pantalla de carga hasta el siguiente.
+ if(!$('load').hidden&&dibujos++)$('load').hidden=true
 }
 onresize=resize;resize();cameraMode(3)
 // Compilar todos los materiales a la vez antes del primer fotograma, también los de las piezas ocultas.

@@ -8,6 +8,8 @@
 
 ## Historial del taller
 
+**Primer resultado en el iPhone del usuario, 25 dic.** 724 × 375 @3, 2172 × 1125. Oli: andar 34,4 FPS, correr 35,5, disparar 33,1. Nico: quieto 35,8, andar 32,6, correr 36,2, disparar 31,9. p95 de 33 a 36 ms, sin tirones. Quieto rinde igual que corriendo aunque redibuja menos píxeles: indicio de que el freno es la cantidad de piezas y triángulos, por confirmar con `?prueba=detalle`, que quita una cosa cada vez. En el encuadre de Oli hay 391 piezas y 930 mil triángulos por imagen, contando sombras. El fotograma de 2143 ms era el primer dibujo tras cargar: ahora queda bajo la pantalla de carga.
+
 **Luz de los personajes en la calle.** El usuario veía a Oli más iluminado que al resto. Con el mismo gris para todos, en sombra recibía 2,6 veces más luz que Darío y los vecinos (0,187 frente a 0,072). `luzDeCalle` en `personajes.js` quita la luz difusa del taller a tela, piel y pelo, y hace que el borde de la tela dependa de la luz recibida. Metales y cristales conservan sus reflejos. Ahora 0,079 en Oli y 0,080 en Nico frente a 0,073. La sombra de contacto es la misma que la de los vecinos. El taller no cambia.
 
 **Prueba automática.** `medicion.js` se activa con `?prueba` en la práctica. Quieto, andar, correr y disparar, primero Oli y luego Nico, a resolución completa. FPS medios, p95, peor fotograma, tirones de más de 50 ms y coste por imagen forzada, que es un máximo porque espera a la gráfica. No envía datos.

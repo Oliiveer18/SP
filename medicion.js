@@ -7,17 +7,17 @@ export function resumen(d){
  const q=p=>o[Math.min(n-1,Math.floor(n*p))]
  return {fps:+(n*1000/total).toFixed(1),p50:+q(.5).toFixed(1),p95:+q(.95).toFixed(1),peor:+o[n-1].toFixed(0),tirones:d.filter(x=>x>50).length}
 }
-export function medicion({renderer,scene,camera,keys,player,press}){
+export function medicion({renderer,scene,camera,keys,player,press,update,grupos}){
  const params=new URLSearchParams(location.search)
  if(!params.has('prueba'))return null
- const nico=params.has('nico'),nombre=nico?'Nico':'Oli',gl=renderer.getContext(),carga=performance.now()
+ const nico=params.has('nico'),detalle=params.get('prueba')==='detalle',nombre=nico?'Nico':'Oli',gl=renderer.getContext(),carga=performance.now()
  const cartel=document.createElement('div')
  cartel.style.cssText='position:fixed;z-index:30;left:50%;top:10px;transform:translateX(-50%);background:#101818e6;color:#ffd2aa;border-radius:14px;padding:8px 14px;font:600 13px system-ui;white-space:nowrap'
  document.body.append(cartel);document.documentElement.classList.add('started')
  renderer.domElement.style.pointerEvents='none'
  const pantalla=()=>navigator.wakeLock?.request('screen').catch(()=>{});pantalla()
  const inicio=player.position.clone(),hechas={}
- let fase=0,desde=0,antes=0,datos=[],tam='',fin=false
+ let calientes=0,primera=0,fase=0,desde=0,antes=0,datos=[],tam='',fin=false
  const vertical=()=>matchMedia('(pointer:coarse) and (orientation:portrait)').matches
  function repetir(t){desde=t;datos=[];tam=innerWidth+'x'+innerHeight;player.position.copy(inicio)}
  // Tiempo de una imagen completa, esperando a que la gráfica termine. Mide el margen por encima del límite de la pantalla.
@@ -28,6 +28,37 @@ export function medicion({renderer,scene,camera,keys,player,press}){
   ocultas.forEach(o=>o.visible=true)
   return +d.sort((a,b)=>a-b)[d.length>>1].toFixed(1)
  }
+ // Quita una cosa cada vez y compara con la imagen completa justo antes y después.
+ async function desglose(){
+  fin=true;for(const k of ['KeyA','KeyD','ShiftLeft','KeyK','KeyJ'])keys.delete(k)
+  const px=new Uint8Array(4),c=renderer.domElement,W=c.width,H=c.height,mallas=[]
+  scene.children.forEach(o=>{if(o.renderOrder<=-9999)o.visible=false})
+  scene.traverse(o=>{if(o.isMesh)mallas.push(o)})
+  const pausa=()=>new Promise(ok=>setTimeout(ok,20))
+  const mide=n=>{
+   const pinta=()=>{renderer.autoClearColor=true;renderer.render(scene,camera);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}
+   pinta();const t=performance.now();for(let i=0;i<n;i++)pinta();return (performance.now()-t)/n
+  }
+  const oculta=lista=>()=>{const v=lista.map(o=>o.visible);lista.forEach(o=>o.visible=false);return()=>lista.forEach((o,i)=>o.visible=v[i])}
+  const lienzo=k=>()=>{renderer.setDrawingBufferSize(Math.round(W*k),Math.round(H*k),1);return()=>renderer.setDrawingBufferSize(W,H,1)}
+  const casos={'Media resolución':lienzo(.5),'Casi sin píxeles':lienzo(.1),
+   // Mismas órdenes de dibujo con un triángulo cada una: lo que queda es el coste de cada pieza.
+   'Solo órdenes':()=>{const lleno=lienzo(.1)(),v=new Map();for(const {geometry:g} of mallas)if(!v.has(g)){v.set(g,g.drawRange.count);g.drawRange.count=3}return()=>{v.forEach((n,g)=>g.drawRange.count=n);lleno()}},
+   'Sin mapa de sombras':()=>{renderer.shadowMap.autoUpdate=false;return()=>renderer.shadowMap.autoUpdate=true},
+   ...Object.fromEntries(Object.entries(grupos).map(([k,l])=>['Sin '+k,oculta(l)]))}
+  const restas={},bases=[];let i=0
+  for(let vuelta=0;vuelta<3;vuelta++)for(const [k,quita] of Object.entries(casos)){
+   cartel.textContent=`Desglose · ${++i}/${3*Object.keys(casos).length}`
+   await pausa();const a=mide(5),vuelve=quita(),b=mide(5);vuelve();const z=mide(5)
+   bases.push(a,z);(restas[k]??=[]).push(b-(a+z)/2)
+  }
+  const medio=l=>l.sort((a,b)=>a-b)[l.length>>1]
+  let t=performance.now();for(let j=0;j<20;j++)renderer.render(scene,camera);const orden=(performance.now()-t)/20
+  t=performance.now();for(let j=0;j<60;j++)update(1/60);const logica=(performance.now()-t)/60
+  renderer.info.autoReset=false;renderer.info.reset();renderer.render(scene,camera);const {calls,triangles}=renderer.info.render;renderer.info.autoReset=true
+  informe({},[`DESGLOSE · ${nombre} · ${W}x${H}`,`Imagen completa ${medio(bases).toFixed(1)} ms · ${calls} piezas · ${Math.round(triangles/1000)} mil triángulos`,
+   `Enviar órdenes ${orden.toFixed(1)} ms · lógica ${logica.toFixed(1)} ms`,...Object.entries(restas).map(([k,l])=>`${k}: ${medio(l).toFixed(1)} ms`)])
+ }
  function terminar(){
   fin=true;for(const k of ['KeyA','KeyD','ShiftLeft','KeyK','KeyJ'])keys.delete(k)
   const c=renderer.domElement,yo={carga:Math.round(carga),coste:coste(),tam:c.width+'x'+c.height,fases:hechas}
@@ -36,7 +67,7 @@ export function medicion({renderer,scene,camera,keys,player,press}){
   if(!nico){location.replace('?nico&prueba#'+encodeURIComponent(JSON.stringify(todo)));return}
   informe(todo)
  }
- function informe(todo){
+ function informe(todo,extra=[]){
   const info=gl.getExtension('WEBGL_debug_renderer_info'),grafica=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):''
   const sistema=(navigator.userAgent.match(/OS [\d_]+|Android [\d.]+|Mac OS X [\d_]+|Windows NT [\d.]+/)||[''])[0].replaceAll('_','.')
   const lineas=['LA 13 · PRUEBA',`${sistema} · ${grafica}`,`Pantalla ${innerWidth}x${innerHeight} @${devicePixelRatio}`]
@@ -44,6 +75,7 @@ export function medicion({renderer,scene,camera,keys,player,press}){
    lineas.push('',`${quien.toUpperCase()} · ${r.tam} · carga ${(r.carga/1000).toFixed(1)} s · ${r.coste} ms por imagen`)
    for(const [f,x] of Object.entries(r.fases))lineas.push(`${f}: ${x.fps} FPS · p95 ${x.p95} ms · peor ${x.peor} ms · tirones ${x.tirones}`)
   }
+  if(extra.length)lineas.push('',...extra)
   const texto=lineas.join('\n');cartel.remove()
   const caja=document.createElement('div'),pre=document.createElement('pre'),boton=document.createElement('button')
   caja.id='informe'
@@ -58,6 +90,10 @@ export function medicion({renderer,scene,camera,keys,player,press}){
   if(fin)return true
   const dt=t-antes;antes=t
   if(vertical()||document.hidden){desde=0;return}
+  // Esperar a que acabe el primer dibujo, que sube texturas y prepara materiales.
+  primera||=t
+  if(calientes<20&&t-primera<4000){calientes=dt<200?calientes+1:0;cartel.textContent='Preparando la prueba…';return}
+  if(detalle&&!fin){desglose();return true}
   if(!desde||tam!==innerWidth+'x'+innerHeight)repetir(t)
   const s=(t-desde)/1000,[f,dura]=fases[fase]
   cartel.textContent=`Prueba automática · ${nombre} · ${f} · ${fase+1}/${fases.length}`
