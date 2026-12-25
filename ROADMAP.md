@@ -4,6 +4,8 @@
 
 ## Dónde retomar
 
+**25 dic · Plan oficial aprobado: [JUEGO.md](JUEGO.md).** Ciudad en bloques lista con `?mapa=ciudad`, preparada para crecer unas 50 veces. Probar siempre en el iPhone del usuario, no en su Mac: `?mapa=ciudad&prueba` recorre la ciudad sola con Oli y Nico y da un informe. Siguiente paso: La 13 terminada con la vuelta corta. Darío pesa 262.000 triángulos y Oli 141.000: empezar por ahí la optimización.
+
 **24 dic · Prueba en iPhone pendiente de resultado.** Nico y Oli integrados y con la luz del barrio. El usuario prioriza el rendimiento en su móvil, no en su Mac, y no quiere resolución automática. Abrir la práctica con `?prueba`: juega sola con ambos y muestra un informe para copiar. Con esos datos decidir la siguiente optimización.
 
 ## Historial del taller
@@ -302,13 +304,13 @@ Hay una base jugable en `barrio.js`, `acabados.js`, `detalle.js`, `motores.js` y
 | Estrategia | Vista elevada para asignar tareas, presencia territorial, acompañamiento, regreso a sede, eventos y gestión de negocios. Alternar dirección y control personal. Panel táctil y R3 fueron alternativas, sin asignación definitiva. |
 | Ciudad autónoma | Facciones que reclutan, compran, pactan, compiten, pierden terreno y sufren crisis. Fronteras, riqueza y presencia visibles en negocios, obras, grafitis, deterioro y coches. Sede y mejoras permanentes, reputación, clasificaciones, rivalidades y temporadas por validar. |
 | Teléfono | Navegación, banco, chat, vehículos, inmobiliaria, banda, mercado, clasificación, perfil y fotos, gestión empresarial. Recorrer todo con DualSense. |
-| Distritos | Primero La 13, residencial y cancha. Después El Puerto industrial, Las Colinas con villas y Neón Sur nocturno. Cada zona necesita arquitectura, economía, actividades, riesgo e influencia propios. |
+| Distritos | Sustituido por el plano de [JUEGO.md](JUEGO.md), que añade Centro. Primero La 13, residencial y cancha. Después El Puerto industrial, Las Colinas con villas y Neón Sur nocturno. Cada zona necesita arquitectura, economía, actividades, riesgo e influencia propios. |
 | Publicación | Evaluar versión de escritorio para Steam, compatibilidad Mac y otros destinos elegidos, arranque sin servidor manual, guardado, mando, licencias de audio y recursos, estabilidad y pruebas de distribución. No hay versión de Steam validada. |
 
 ## Decisiones anteriores y propuestas sustituidas
 
 - Se exploraron Eclipse, Blacktide, Overdrive, Street Kings, Empire City, Kingdom Rushers y varias versiones de Dominion. Se eligió la escala urbana de Santa Palma. Las preferencias por acción, estrategia, coleccionismo, competición y partidas repetibles siguen guiando el diseño.
-- El mapa mundial, naciones, construcción militar, cartas, grandes batallas, tercera persona como cámara principal y estrategia global pertenecen a propuestas anteriores. También se aplazaron cientos de actores, servidores masivos, todos los edificios accesibles, destrucción total, aviación y física completa permanente.
+- El mapa mundial, naciones, construcción militar, cartas, grandes batallas y estrategia global pertenecen a propuestas anteriores. La tercera persona estuvo descartada hasta el 25 de diciembre de 2026; ahora es la cámara principal para jugar, según [JUEGO.md](JUEGO.md). También se aplazaron cientos de actores, servidores masivos, todos los edificios accesibles, destrucción total, aviación y física completa permanente.
 - Godot y Blender se consideraron antes de elegir web y modelos por código. No migrar por defecto. El prototipo de 200 × 200 m con doce edificios, tres interiores, tienda, apartamento, garaje, plaza, playa, dos vehículos y dos jugadores era una estimación. La alternativa de una calle, cinco edificios, dos coches y cuatro jugadores tampoco es un compromiso de alcance.
 - Las Palmas, Puerto Azul, Costa Dorada, El Barranco, Downtown, Monte Verde, Zona Industrial y Old Town eran otra propuesta de mapa. Conservar ideas de playa, hoteles, muelles, oficinas, montaña y casco histórico sin duplicar distritos automáticamente.
 - La alpha inicial comunicó cinco edificios con interiores, cuatro vehículos aparcados, mochila, rival, minimapa, economía, autoguardado y día/noche. Revisar `main.js` y `archivo/` antes de recuperar funciones. No computarlas como entregadas en `Jugar.html`. Los controles antiguos quedan sustituidos por el LEEME actual.

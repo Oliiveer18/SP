@@ -1,15 +1,18 @@
 // Prueba automática de rendimiento. Se abre con ?prueba, juega sola con Oli y Nico
 // y muestra el resultado en pantalla. No envía nada fuera del dispositivo.
-const fases=[['Quieto',3],['Andar',7],['Correr',7],['Disparar',6]]
+const normales=[['Quieto',3],['Andar',7],['Correr',7],['Disparar',6]]
+// Recorrido por la ciudad: nombre, segundos, punto del plano y giro de la cámara.
+const pi=Math.PI,porCiudad=[['Esquina',3],['Disparar',6],['La 13',7,262,258,-pi/2],['Neón Sur',7,300,268,pi],['Centro',7,196,250,0],['El Puerto',7,470,240,pi],['Las Colinas',7,300,64,pi/2]]
 export function resumen(d){
  const n=d.length;if(!n)return null
  const total=d.reduce((a,b)=>a+b,0),o=[...d].sort((a,b)=>a-b)
  const q=p=>o[Math.min(n-1,Math.floor(n*p))]
  return {fps:+(n*1000/total).toFixed(1),p50:+q(.5).toFixed(1),p95:+q(.95).toFixed(1),peor:+o[n-1].toFixed(0),tirones:d.filter(x=>x>50).length}
 }
-export function medicion({renderer,scene,camera,keys,player,press,update,grupos}){
+export function medicion({renderer,scene,camera,keys,player,press,update,grupos,ciudad=()=>null,mira=()=>{}}){
  const params=new URLSearchParams(location.search)
  if(!params.has('prueba'))return null
+ const fases=params.has('mapa')?porCiudad:normales
  const nico=params.has('nico'),detalle=params.get('prueba')==='detalle',nombre=nico?'Nico':'Oli',gl=renderer.getContext(),carga=performance.now()
  const cartel=document.createElement('div')
  cartel.style.cssText='position:fixed;z-index:30;left:50%;top:10px;transform:translateX(-50%);background:#101818e6;color:#ffd2aa;border-radius:14px;padding:8px 14px;font:600 13px system-ui;white-space:nowrap'
@@ -19,7 +22,7 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos}
  const inicio=player.position.clone(),hechas={}
  let calientes=0,primera=0,fase=0,desde=0,antes=0,datos=[],tam='',fin=false
  const vertical=()=>matchMedia('(pointer:coarse) and (orientation:portrait)').matches
- function repetir(t){desde=t;datos=[];tam=innerWidth+'x'+innerHeight;player.position.copy(inicio)}
+ function repetir(t){desde=t;datos=[];tam=innerWidth+'x'+innerHeight;const [,,x,y,g]=fases[fase];if(x===undefined)player.position.copy(inicio);else{ciudad().viajar({x,y});mira(g)}}
  // Tiempo de una imagen completa, esperando a que la gráfica termine. Mide el margen por encima del límite de la pantalla.
  function coste(){
   const px=new Uint8Array(4),d=[],ocultas=scene.children.filter(o=>o.renderOrder<=-9999&&o.visible)
@@ -60,11 +63,11 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos}
    `Enviar órdenes ${orden.toFixed(1)} ms · lógica ${logica.toFixed(1)} ms`,...Object.entries(restas).map(([k,l])=>`${k}: ${medio(l).toFixed(1)} ms`)])
  }
  function terminar(){
-  fin=true;for(const k of ['KeyA','KeyD','ShiftLeft','KeyK','KeyJ'])keys.delete(k)
+  fin=true;for(const k of ['KeyA','KeyD','KeyW','ShiftLeft','KeyK','KeyJ'])keys.delete(k)
   const c=renderer.domElement,yo={carga:Math.round(carga),coste:coste(),tam:c.width+'x'+c.height,fases:hechas}
   let previo={};try{previo=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch{}
   const todo={...previo,[nombre]:yo}
-  if(!nico){location.replace('?nico&prueba'+(params.has('camara')?'&camara='+params.get('camara'):'')+'#'+encodeURIComponent(JSON.stringify(todo)));return}
+  if(!nico){location.replace('?nico&prueba'+['camara','mapa'].map(k=>params.has(k)?`&${k}=`+encodeURIComponent(params.get(k)):'').join('')+'#'+encodeURIComponent(JSON.stringify(todo)));return}
   informe(todo)
  }
  function informe(todo,extra=[]){
@@ -95,13 +98,16 @@ export function medicion({renderer,scene,camera,keys,player,press,update,grupos}
   if(calientes<20&&t-primera<4000){calientes=dt<200?calientes+1:0;cartel.textContent='Preparando la prueba…';return}
   if(detalle&&!fin){desglose();return true}
   if(!desde||tam!==innerWidth+'x'+innerHeight)repetir(t)
-  const s=(t-desde)/1000,[f,dura]=fases[fase]
+  const [f,dura,lugar]=fases[fase],viaja=lugar!==undefined
+  // Tras cambiar de zona, esperar a que lleguen sus sectores.
+  if(viaja&&!datos.length&&!ciudad().listo)desde=t
+  const s=(t-desde)/1000
   cartel.textContent=`Prueba automática · ${nombre} · ${f} · ${fase+1}/${fases.length}`
   // El primer segundo no cuenta: la cámara y la postura se están asentando.
   if(s>1)datos.push(dt)
   const mueve=f==='Andar'||f==='Correr',izquierda=Math.floor(s/1.75)%2
   const pulsa=(k,si)=>si?keys.add(k):keys.delete(k)
-  pulsa('KeyD',mueve&&!izquierda);pulsa('KeyA',mueve&&!!izquierda);pulsa('ShiftLeft',f==='Correr')
+  pulsa('KeyD',mueve&&!izquierda);pulsa('KeyA',mueve&&!!izquierda);pulsa('ShiftLeft',f==='Correr'||viaja);pulsa('KeyW',viaja)
   pulsa('KeyK',f==='Disparar');pulsa('KeyJ',f==='Disparar'&&s<3.6)
   if(f==='Disparar'&&s>=3.6&&s-dt/1000<3.6)press('KeyR')
   if(s>=dura+1){hechas[f]=resumen(datos);fase++;desde=0;if(fase===fases.length)terminar()}

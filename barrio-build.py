@@ -44,6 +44,13 @@ Path('dist/barrio.html').write_text(html.replace(tag,'<script src="barrio.js?v='
 Path('Jugar.html').write_text(html.replace('href="arsenal.html"','href="Arsenal.html"').replace('<script src="barrio.js"></script>','<script>'+script+'</script>'))
 
 practice=html.replace('<html lang="es">','<html lang="es" data-practica>').replace('<title>La 13','<title>Práctica · La 13').replace(tag,Path('practica-ui.html').read_text()+tag)
+# Sectores de la ciudad, junto a la página.
+import shutil
+subprocess.run(['node','ciudad/generar.mjs'],check=True)
+Path('dist/ciudad/sectores').mkdir(parents=True,exist_ok=True)
+for f in Path('dist/ciudad/sectores').glob('*.json'):f.unlink()
+for f in Path('ciudad/sectores').glob('*.json'):shutil.copy(f,'dist/ciudad/sectores')
+shutil.copy('ciudad/indice.json','dist/ciudad')
 Path('dist/practica.html').write_text(practice.replace(tag,'<script src="barrio.js?v='+version+'"></script>'))
 Path('Practica.html').write_text(practice.replace('href="arsenal.html"','href="Arsenal.html"').replace(tag,'<script>'+script+'</script>'))
 

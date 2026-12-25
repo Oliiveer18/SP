@@ -12,6 +12,7 @@ import {detalle} from './detalle.js'
 import {pcfNativo,regiones,visibilidad} from './rendimiento.js'
 import {medicion} from './medicion.js'
 import {camaraHombro,zancada} from './camara-hombro.js'
+import {ciudad as montarCiudad} from './ciudad/ciudad.js'
 import {acabados} from './acabados.js'
 const hd=acabados()
 import * as T from 'three'
@@ -503,7 +504,9 @@ scene.add(player)
 player.position.set(-1.26,.17,2.4);player.rotation.y=1
 const keys=new Set()
 const practice=document.documentElement.hasAttribute('data-practica')
-const conHombro=practice&&new URLSearchParams(location.search).get('camara')==='hombro'
+// ?mapa=ciudad abre la ciudad en bloques. ?mapa=x49 repite el plano para ensayar un mapa enorme.
+const mapa=practice&&new URLSearchParams(location.search).get('mapa'),conHombro=practice&&(!!mapa||new URLSearchParams(location.search).get('camara')==='hombro')
+let ciudad=null
 let duck=false,stickDown=false
 const corre=zancada()
 function posture(){duck=!duck}
@@ -511,7 +514,7 @@ if(practice){
  const name=document.querySelector('#hud strong')
  name.textContent=oliActivo?'OLI':'NICO'
  const link=document.createElement('a')
- link.href=(oliActivo?'?nico':'?oli')+(conHombro?'&camara=hombro':'')
+ link.href=(oliActivo?'?nico':'?oli')+(mapa?'&mapa='+encodeURIComponent(mapa):conHombro?'&camara=hombro':'')
  link.textContent=oliActivo?'Cambiar a Nico':'Cambiar a Oli'
  link.id='cambiarActor'
  document.body.append(link)
@@ -535,7 +538,7 @@ let renderedPose=''
 let interval=0,count=0
 
 const solids=[[-10,.65,-8.89,1.51],[-12.04,-.41,-10.88,.5],[-18,.73,-12,1],[-11,.18,0,1.26],[-16,-30,.21,.2],[-16,-32,17,-10.28],[.15,-10.3,.57,.99],[10.9,-10.3,11.38,.99],[.3,.52,2.64,.92],[4.58,.51,11.13,.91],[6.62,.83,9.69,1.65],[5.41,-10,6,-9.25],[.8,-10,1.62,-9.44],[-11,0,-9,1.33],[-4.92,0,-3.22,1.08],[-12.98,1.41,-12.33,1.96]]
-function allowed(x,z){return x>=-11.9&&x<=10.55&&z<3.19&&z>=-9.49&&!solids.some(([a,b,c,d])=>x>a-.265&&x<c+.265&&z>b-.265&&z<d+.265)}
+function allowed(x,z){if(ciudad)return ciudad.libre(x,z);return x>=-11.9&&x<=10.55&&z<3.19&&z>=-9.49&&!solids.some(([a,b,c,d])=>x>a-.265&&x<c+.265&&z>b-.265&&z<d+.265)}
 const modes=['barrio','taller','cancha','nico'],buttons=[...document.querySelectorAll('nav button')]
 let view=0,zoom=1,angle=.416,tilt=.526,drag,last=0,time=0,paused=false
 const target=V(-.88,2.76,-.28),goal=V(),dir=V()
@@ -580,7 +583,7 @@ onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();drag=null}
 const canvas=$('world')
 const projectCursor=crearCursor()
 let clickTime=0,clicked
-const hombro=conHombro?camaraHombro({canvas,scene,keys,press:code=>game.keydown({code}),postura:posture,player,rival:rival13.root.position,vecinos:animatePeople.roots,m:nico13.m,sombra:groundShadow}):null
+const hombro=conHombro?camaraHombro({canvas,scene,keys,press:code=>game.keydown({code}),postura:posture,player,rival:rival13.root.position,vecinos:animatePeople.roots,m:nico13.m,sombra:groundShadow,...(mapa?{obstaculos:()=>ciudad?.muros()||[]}:{})}):null
 const vista=hombro?hombro.camera:camera
 const touch=hombro?hombro.mando:practice?entrada(canvas,posture,keys,code=>game.keydown({code})):{x:0,z:0,run:false}
 if(!practice){
@@ -602,6 +605,7 @@ function update(dt){
    touch.clear()
   }
  }
+ if(ciudad){ciudad.mando(pad);ciudad.actualizar(dt,hombro.giro);if(ciudad.abierto){touch.clear();return}}
  game.fx.tick(dt)
  if(game.fx.freeze>0)return
  if(practice&&pad&&!document.documentElement.classList.contains('started'))touch.start()
@@ -647,12 +651,14 @@ function update(dt){
  if(strength&&allowed(p.x+dir.x*v,p.z))p.x+=dir.x*v
  if(strength&&allowed(p.x,p.z+dir.z*v))p.z+=dir.z*v
  focus.copy(dir).multiplyScalar(open?strength*(low?.42:run?1.18:.68):0);ahead.lerp(focus,1-Math.exp(-dt*5));if(ahead.lengthSq()<1e-7)ahead.setScalar(0)
- p.y=p.z<.66?.181:.17
+ const piso=ciudad?.altura(p.x,p.z)??null
+ if(piso===null)p.y=p.z<.66?.181:.17
+ else p.y=T.MathUtils.damp(p.y,piso+.005,18,dt)
  if(view===3)game.update(dt,input,activity,moving)
  else {separarLibres(nico13.m);if(input.strike||input.using)cameraMode(3)}
 }
 let dibujos=0
-const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]}}):null
+const medir=practice?medicion({renderer,scene,camera:vista,keys,player,press:code=>game.keydown({code}),update,grupos:{personaje:[player],'Darío':[rival13.root],vecinos:animatePeople.roots,coches:fleet.cars.map(f=>f.car),escenario:[staticWorld]},ciudad:()=>ciudad,mira:a=>hombro?.mira(a)}):null
 function frame(t){
  requestAnimationFrame(frame)
  if(medir?.(t))return
@@ -719,4 +725,12 @@ function frame(t){
 onresize=resize;resize();cameraMode(3)
 // Compilar todos los materiales a la vez antes del primer fotograma, también los de las piezas ocultas.
 const empezar=()=>requestAnimationFrame(frame)
-renderer.compileAsync(scene,vista).then(empezar,empezar)
+const arrancar=()=>renderer.compileAsync(scene,vista).then(empezar,empezar)
+if(mapa){
+ // En la ciudad el tráfico de ensayo no circula: atravesaría al jugador en la calzada.
+ const moviles=fleet.cars.filter(f=>f.rate||f.type==='turismo'),quietos=fleet.cars.filter(f=>!moviles.includes(f)),grupo=[staticWorld,contacts,...quietos.map(f=>f.car)],personas=[rival13.root,...animatePeople.roots]
+ moviles.forEach(f=>f.car.visible=false)
+ const luz=warm.intensity
+ montarCiudad({scene,sun,player,renderer,copias:mapa==='x49'?[7,7]:[1,1],esquina:{solidos:solids.filter(s=>s[1]>-29&&s[2]-s[0]<20),coches:()=>quietos.map(({x,z})=>[x-2.3,z-.95,x+2.3,z+.95]),gente(v){personas.forEach(o=>o.visible=v)},mostrar(v){grupo.forEach(o=>o.visible=v);warm.intensity=v?luz:0}}})
+  .then(async c=>{ciudad=c;for(let i=0;i<80&&c.mundo.actualizar(player.position.x+260,player.position.z+250);i++)await new Promise(k=>setTimeout(k,30));arrancar()},e=>{console.error(e);$('load').textContent='No se ha podido cargar la ciudad. Recarga la página.'})
+}else arrancar()

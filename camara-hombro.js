@@ -4,9 +4,9 @@ import * as T from 'three'
 const muros=[[-16.5,-30,.21,.2],[-30,-32,30,-10.28],[11.38,-30,30,.5]]
 const limita=(v,a,b)=>Math.max(a,Math.min(b,v))
 // Parte del recorrido entre a y b que queda libre de muros, de 0 a 1.
-export function libre(a,b,margen=.3){
+export function libre(a,b,margen=.3,lista=muros){
  let t=1
- for(const [x0,z0,x1,z1] of muros){
+ for(const [x0,z0,x1,z1] of lista){
   let entra=0,sale=1
   for(const [o,d,m,n] of [[a.x,b.x-a.x,x0-margen,x1+margen],[a.z,b.z-a.z,z0-margen,z1+margen]]){
    if(Math.abs(d)<1e-6){if(o<m||o>n)entra=2;continue}
@@ -86,7 +86,8 @@ const estilo=`
  .hombro #guide{display:none}
 }
 .conMando #mandos{display:none}.conMando #ayudaHombro{display:block}`
-export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecinos,m,sombra}){
+export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecinos,m,sombra,obstaculos}){
+ const estrecho=!!obstaculos;obstaculos??=()=>muros
  document.documentElement.classList.add('hombro')
  const css=document.createElement('style');css.textContent=estilo;document.head.append(css)
  const punto=document.createElement('div');punto.id='punto';punto.innerHTML='<i></i><i></i><i></i><i></i><i></i>'
@@ -167,7 +168,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
   const p=player.position,previo=Math.max(0,(p.x-o.x)*d.x+(p.y+1.3-o.y)*d.y+(p.z-o.z)*d.z)+.35
   o.addScaledVector(d,previo)
   const blanco=toca(o,d,rival);q.copy(o).addScaledVector(d,24)
-  let t=24*libre(o,q,0);if(d.y<-.001)t=Math.min(t,(p.y-o.y)/d.y)
+  let t=24*libre(o,q,0,obstaculos());if(d.y<-.001)t=Math.min(t,(p.y-o.y)/d.y)
   cursor.hit=blanco<=t;cursor.point.copy(o).addScaledVector(d,Math.max(1.2,Math.min(t,blanco)))
   cursor.x=innerWidth/2;cursor.y=innerHeight/2;cursor.yaw=Math.atan2(cursor.point.x-p.x,cursor.point.z-p.z)
   return cursor
@@ -193,7 +194,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
  }
  const pivote=new T.Vector3(),lado=new T.Vector3(),fin=new T.Vector3()
  return {camera,mando,
-  get giro(){return giro},get fijo(){return fijo},
+  get giro(){return giro},mira(a){giro=a;alza=.05},get fijo(){return fijo},
   // Traduce ratón, dedos y mando a la entrada que ya entiende la partida.
   entrada(input,pad,dt,estado){
    if(!!pad!==conMando){
@@ -224,14 +225,16 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
    q.set(p.x,p.y+1.52-baja,p.z);if(primera||pivote.distanceToSquared(q)>9)pivote.copy(q);else pivote.lerp(q,k)
    camera.rotation.set(-alza,giro,0,'YXZ');camera.getWorldDirection(d);lado.set(Math.cos(giro),0,-Math.sin(giro))
    // Primero el hombro y después la distancia, para no cruzar una esquina.
-   fin.copy(pivote).addScaledVector(lado,.5+.45*apunta);const h=libre(pivote,fin);o.copy(pivote).addScaledVector(lado,(.5+.45*apunta)*h);o.y+=.16-.02*apunta
+   fin.copy(pivote).addScaledVector(lado,.5+.45*apunta);const h=libre(pivote,fin,.3,obstaculos());o.copy(pivote).addScaledVector(lado,(.5+.45*apunta)*h);o.y+=.16-.02*apunta
    const quiere=3.05-1.5*apunta+.5*corre;fin.copy(o).addScaledVector(d,-quiere)
-   let t=quiere*libre(o,fin);if(d.y>.02)t=Math.min(t,(o.y-p.y-.36)/d.y)
+   let t=quiere*libre(o,fin,.3,obstaculos());if(d.y>.02)t=Math.min(t,(o.y-p.y-.36)/d.y)
    t=Math.max(.35,t);lejos=t<lejos||primera?t:T.MathUtils.damp(lejos,t,6,dt)
    // Con una pared detrás sube y mira por encima de la cabeza, sin perder al personaje.
    const falta=limita(1-lejos/1.5,0,1);alto=T.MathUtils.damp(alto,falta,primera?1e3:9,dt)
-   camera.rotation.x=-alza-.3*alto
-   camera.position.copy(o).addScaledVector(d,-lejos).addScaledVector(sacudida,.55);camera.position.y+=.85*alto
+   // En los callejones de la ciudad, sin sitio detrás, mira más desde arriba.
+   const pica=estrecho?limita((alto-.6)/.4,0,1):0
+   camera.rotation.x=-alza-.3*alto-.42*pica
+   camera.position.copy(o).addScaledVector(d,-lejos).addScaledVector(sacudida,.55);camera.position.y+=.85*alto+.45*pica
    camera.fov=T.MathUtils.damp(camera.fov,56-8*apunta+6*corre+8*alto,14,dt);camera.updateProjectionMatrix()
    sombra.visible=true;boveda.position.copy(camera.position);despeja(dt,pivote);primera=false
   }}

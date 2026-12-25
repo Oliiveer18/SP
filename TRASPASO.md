@@ -4,6 +4,8 @@
 
 **En curso, 25 dic.** Cámara al hombro en prueba con `?camara=hombro`, pendiente de aprobación. Estado en [ROADMAP.md](ROADMAP.md). No sustituir la cámara actual sin permiso.
 
+**Plan oficial del juego: [JUEGO.md](JUEGO.md), aprobado el 25 dic.** Oli es el protagonista. Ciudad en bloques con `?mapa=ciudad`. El usuario comprueba en su iPhone, no en el Mac.
+
 ## Primeros cinco minutos
 
 1. Trabajar en la raíz del repositorio `Oliiveer18/SP`, rama `main`. Revisar `git status -sb` y los cambios locales antes de actualizar. Leer «Dónde retomar» en [ROADMAP.md](ROADMAP.md). Las entradas anteriores son historial.

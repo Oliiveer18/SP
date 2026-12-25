@@ -53,3 +53,7 @@ En móvil horizontal arrastra a la izquierda de la pantalla para moverte. Alarga
 En mando estándar usa R3 para la postura, L2 y R2 para las acciones, cuadrado para recargar fuera de interacciones y Options para reiniciar.
 
 En partida y práctica, M o L3 alterna la cámara urbana y la original. La rueda ajusta el zoom.
+
+### Ciudad en bloques
+
+Abre la práctica con `?mapa=ciudad`. Añade `&nico` para cambiar de personaje, `&fps` para ver la fluidez o `&prueba` para la prueba automática. Toca el minimapa para abrir el mapa y viajar a cualquier sitio. Con mando, cruceta arriba abre el mapa, izquierda y derecha eligen, ✕ viaja y ○ cierra. Necesita servidor: no funciona abriendo el archivo directamente.

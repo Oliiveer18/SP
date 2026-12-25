@@ -1,0 +1,38 @@
+{
+ "nota": "Fuente de la ciudad. Metros, x hacia el este, y hacia el sur. Tras editar: node ciudad/generar.mjs. Admite coordenadas negativas y zonas nuevas sin tocar las existentes.",
+ "sector": 150,
+ "origen": [260, 250],
+ "tierra": [[0, 0, 600, 376], [455, 376, 562, 380]],
+ "arena": [[0, 376, 455, 404]],
+ "muelles": [[466, 376, 484, 432], [506, 376, 524, 432], [546, 376, 562, 432]],
+ "avenidas": [["v", 196, 10, 117, 375], ["v", 300, 8, 0, 375], ["v", 404, 10, 117, 375], ["h", 122, 10, 0, 600], ["h", 258, 9, 0, 600], ["h", 370, 10, 0, 562]],
+ "zonas": [
+  {"id": "colinas", "nombre": "Las Colinas", "nota": "Mansiones · riesgo máximo", "rect": [12, 14, 588, 117], "color": "#4f7a4a", "suelo": 2, "v": [[104, 7], [204, 7], [396, 7], [496, 7]], "h": [[64, 7]], "lote": [30, 46], "alto": [6, 9], "tipo": "villa"},
+  {"id": "centro", "nombre": "Centro", "nota": "Comercio y banco · zona neutral", "rect": [8, 127, 191, 365], "color": "#8d6a4c", "v": [[68, 7], [130, 7]], "h": [[190, 7], [314, 7]], "lote": [18, 32], "alto": [13, 38], "tipo": "oficina"},
+  {"id": "la13", "nombre": "La 13", "nota": "Tu barrio · riesgo bajo", "rect": [201, 127, 399, 253.5], "color": "#c1552c", "v": [[350, 6]], "h": [[188, 7]], "lote": [11, 19], "alto": [6, 14], "tipo": "barrio"},
+  {"id": "neon", "nombre": "Neón Sur", "nota": "Clubes y noche · barrio enemigo", "rect": [201, 262.5, 399, 365], "color": "#7d4a8c", "v": [[248, 6], [350, 6]], "h": [[314, 7]], "lote": [13, 22], "alto": [6, 17], "tipo": "neon"},
+  {"id": "puerto", "nombre": "El Puerto", "nota": "Contrabando · barrio enemigo", "rect": [409, 127, 592, 365], "color": "#56707e", "v": [[470, 9], [532, 9]], "h": [[190, 9], [314, 9]], "lote": [26, 42], "alto": [6, 11], "tipo": "nave"},
+  {"id": "playa", "nombre": "La Playa", "nota": "Paseo y embarcadero", "rect": [0, 376, 455, 404], "color": "#d8b57c", "tipo": "playa"}
+ ],
+ "bajos": [{"rect": [214, 262, 306, 284], "max": 6.2}],
+ "reservas": [{"modulo": "la13", "rect": [230, 224.5, 290, 253.5]}],
+ "sinCoches": [[262, 253, 274, 263]],
+ "borde": [[0, 0, 296, 9, 15], [304, 0, 600, 9, 15], [0, 9, 8, 117, 13], [592, 9, 600, 117, 13], [0, 127, 5, 253.5, 16], [0, 262.5, 5, 365, 16]],
+ "vallas": [[296, 1, 304, 2], [1, 117, 2, 127], [598, 117, 599, 127], [1, 253.5, 2, 262.5], [598, 253.5, 599, 262.5], [1, 365, 2, 375]],
+ "lugares": [
+  {"n": "Taller Sur", "x": 255, "y": 252},
+  {"n": "Banco", "rect": [84, 206, 116, 236], "alto": 18, "tono": "#cbb68f"},
+  {"n": "Joyería", "rect": [24, 272, 46, 290], "alto": 8, "tono": "#3d6b6a"},
+  {"n": "Comisaría", "rect": [142, 270, 178, 294], "alto": 12, "tono": "#48617c"},
+  {"n": "Mercado", "rect": [82, 326, 118, 350], "alto": 7, "tono": "#a8643c"},
+  {"n": "Almacenes", "rect": [420, 204, 456, 240], "alto": 11, "tono": "#5c7480"},
+  {"n": "Astillero", "rect": [482, 328, 520, 356], "alto": 14, "tono": "#7b5a49"},
+  {"n": "Barco de contrabando", "rect": [508, 398, 522, 430], "alto": 9, "tono": "#7a3027", "barco": true},
+  {"n": "Club Neón", "rect": [212, 330, 236, 352], "alto": 9, "tono": "#a23c8f"},
+  {"n": "Casino", "rect": [312, 328, 338, 354], "alto": 15, "tono": "#b08a3a"},
+  {"n": "Radio 91.3", "rect": [120, 76, 136, 92], "alto": 24, "tono": "#a9482c"},
+  {"n": "Mansión de la familia rica", "rect": [424, 74, 470, 104], "alto": 10, "tono": "#d9cdb4"},
+  {"n": "Embarcadero", "x": 340, "y": 396},
+  {"n": "Paseo de la playa", "x": 100, "y": 388}
+ ]
+}
