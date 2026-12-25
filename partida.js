@@ -33,7 +33,10 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
  // Cerrar el juego con el paquete encima equivale a soltarlo.
  s.paquete=0
  let urbe=null,caza=false,lado=1,atasco=0
- let mode=en(s,'botín').length?'huida':'reto',hp=100,rhp=100,clock=0,attack=0,wind=0,cool=0,stun=0,hit=0,hold=0,remaining=0,protectedFor=0,menu='',index=0,rows=[],notice='',until=0,prev={},padMode=false
+ // En la ciudad, al caer se queda en el suelo. Después deja una tregua antes de volver a buscarte.
+ let derrotado=false,tregua=0,persecucion=0
+ const TREGUA=90,lleno=()=>en(s,'botín').length>0
+ let mode=!urbana&&en(s,'botín').length?'huida':'reto',hp=100,rhp=100,clock=0,attack=0,wind=0,cool=0,stun=0,hit=0,hold=0,remaining=0,protectedFor=0,menu='',index=0,rows=[],notice='',until=0,prev={},padMode=false
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),near=()=>distance(p,caja.position)<2.27
  const say=(text,t=3)=>{notice=text;until=clock+t}
  function sync(){
@@ -83,7 +86,8 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
   const a=rows[index]
   if(menu==='registro'){
    if(!recoger(s,a.num))return
-   mode='huida';remaining=1.85;hold=0;sync();close();say(a.nombre+' · Corre a la caja',2)
+   if(urbe){mode='reto';hold=0;sync();close();urbe.registrado(a)}
+   else{mode='huida';remaining=1.85;hold=0;sync();close();say(a.nombre+' · Corre a la caja',2)}
   }else if(cambiar(s,a.num)){
    sync();panel();index=rows.indexOf(a);highlight()
   }
@@ -91,13 +95,17 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
  $('confirm').onclick=commit;$('exitBag').onclick=close
  $('inventory').onclick=()=>{if(mode!=='caído')open(near()&&mode!=='huida'?'caja':'inventario')}
  function reset(){
+  derrotado=false;tregua=urbe?20:0;
   mode='reto';r.set(2.19,.17,2.19);hp=rhp=100;hold=wind=attack=hit=stun=cool=0;protectedFor=3
  }
  function action(){
   if(mode==='caído')return
   if(near()&&urbe?.lleva){
-   depositar(s,urbe.entrega());hp=stamina=100;caza=false;sound('safe');sync()
-   if(mode!=='huida')return
+   depositar(s,urbe.entrega());hp=stamina=100;caza=false;sound('safe');guardar(s);sync()
+   return
+  }
+  if(urbe&&near()&&lleno()){
+   const [item]=en(s,'botín');guardar(s);sound('safe');sync();urbe.botin(item);return
   }
   if(near()&&mode==='huida'){
    const [item]=en(s,'botín')
@@ -162,6 +170,8 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
  function prepare(dt,input,dir,mag,angle){
   stepDt=dt
   const busy=attack||charge||dash||block>.1||hold||mode==='caído'
+  // Con el cargador vacío, en la ciudad recarga sin pulsar nada.
+  if(urbe&&weapons.locked&&!weapons.reloading)input.refill=true
   weapons.controls(input,dt,!hold&&mode!=='caído'&&mode!=='suelo',!busy&&(mode==='duelo'||mode==='huida'))
   // Los gestos propios ceden ante cualquier acción.
   nico.m.caracter=busy||weapons.aiming||weapons.reloading||mode==='duelo'&&!weapons.index?0:weapons.index&&(mode==='duelo'||mode==='huida')?.35:1
@@ -214,11 +224,30 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
   if(desvio)lado=Math.sign(desvio)*lado
   return V(r.x+Math.sin(a)*2,0,r.z+Math.cos(a)*2)
  }
+ function tumba(){
+  mode='suelo';remaining=10;wind=0;ready=0
+  if(urbe){derrotado=true;caza=false;urbe.tumbado()}
+ }
+ // Tumbado no se levanta delante de ti. Cuando te alejas vuelve a su esquina y te deja tranquilo.
+ function derrota(d){
+  if(mode!=='reto'&&mode!=='suelo')return
+  if(!derrotado){if(mode==='reto'&&d>12)rhp=Math.min(100,rhp+stepDt*4);return}
+  if(d>30){derrotado=false;mode='reto';rhp=100;hold=0;enemyFall=0;tregua=TREGUA;r.set(2.19,.17,2.19);return}
+  if(!menu)mode=d<2.05&&!lleno()&&!urbe.cerca&&!near()?'suelo':'reto'
+ }
  function update(dt,input,boxes,moving){
   clock+=dt;const d=distance(p,r),lane=!!urbe||p.z>1.18
-  attack=Math.max(0,attack-dt);stun=Math.max(0,stun-dt);hit=Math.max(0,hit-dt);cool-=dt;remaining-=dt;protectedFor-=dt;backoff-=dt
-  if(mode==='reto'&&lane&&!(urbe&&near())&&d<(urbe?.lleva?9:2.8)&&protectedFor<=0){mode='duelo';cool=.62;ready=0;caza=!!urbe?.lleva}
-  if(mode==='duelo'&&(!lane||d>(urbe?(caza?38:9):weapons.index?7:4.8)||near()||atasco>3)){if(caza&&!near())urbe?.perdido();mode='reto';rhp=100;wind=atasco=0;caza=false}
+  attack=Math.max(0,attack-dt);stun=Math.max(0,stun-dt);hit=Math.max(0,hit-dt);cool-=dt;remaining-=dt;protectedFor-=dt;backoff-=dt;tregua-=dt
+  if(urbe)derrota(d)
+  if(mode==='reto'&&lane&&!(urbe&&(near()||derrotado||tregua>0||urbe.calma))&&d<(urbe?.lleva?4.5:2.8)&&protectedFor<=0){mode='duelo';cool=.62;ready=0;caza=!!urbe?.lleva;persecucion=0}
+  if(mode==='duelo'&&(!lane||d>(urbe?(caza?30:9):weapons.index?7:4.8)||near()||atasco>3||persecucion>40)){
+   if(caza&&!near())urbe?.perdido()
+   mode='reto';wind=atasco=0
+   // En la ciudad conserva el daño y tarda en volver a intentarlo.
+   if(urbe){if(caza)tregua=20}else rhp=100
+   caza=false
+  }
+  if(urbe&&mode==='duelo')persecucion+=dt
   if(urbe&&mode==='reto')hp=Math.min(100,hp+dt*(near()?30:d>6?6:0))
   // Mantener pulsado para recoger el paquete.
   if(urbe&&mode!=='suelo'&&mode!=='caído'){
@@ -226,12 +255,13 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
   }
   const phase=1-attack/duration,contact=heavy?.53:.43
   const facing=(Math.sin(nico.root.rotation.y)*(r.x-p.x)+Math.cos(nico.root.rotation.y)*(r.z-p.z))/Math.max(.001,d)
-  const available=(mode==='duelo'||mode==='reto')&&lane&&!near()&&protectedFor<=0
+  const available=(mode==='duelo'||mode==='reto')&&lane&&(urbe?!derrotado:!near()&&protectedFor<=0)
   const damage=weapons.shot(input.cursor?Number(input.cursor.hit):facing,d,available,!dash&&!attack&&!hold&&mode!=='suelo'&&mode!=='caído',urbe?24:7)
   if(damage){
-   mode='duelo';caza=!!urbe;rhp=Math.max(0,rhp-damage);stun=damage>20?.18:.08
+   if(mode!=='duelo')persecucion=0
+   mode='duelo';caza=!!urbe;rhp=Math.max(0,rhp-damage);stun=urbe?(damage>20?.38:.2):damage>20?.18:.08
    fx.trigger(p,r,damage>20?.86:.54,input.pad)
-   if(!rhp){mode='suelo';remaining=10;wind=0;ready=0}
+   if(!rhp)tumba()
   }
   if(attack&&!landed&&phase>=contact){
    landed=true
@@ -242,7 +272,7 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
     stun=defended?.11:heavy?.38:.23
     if(heavy||!rhp||wind>.22){wind=0;cool=heavy?.7:.32}
     fx.trigger(p,r,force,input.pad);sound(defended?'block':'hit',r.x-p.x,force)
-    if(!rhp){mode='suelo';remaining=10;wind=0;ready=0}
+    if(!rhp)tumba()
     else if(heavy||combo===2)backoff=.32
    }
   }
@@ -250,7 +280,7 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
   const fighting=mode==='duelo',chase=mode==='huida'&&remaining<=0
   if(mode==='suelo'){
    if(d<2.05&&lane&&input.using){hold+=dt;if(hold>=1.12)open('registro')}else hold=0
-   if(remaining<=0&&!menu){hold=0;mode='duelo';rhp=100;cool=1.1}
+   if(!urbe&&remaining<=0&&!menu){hold=0;mode='duelo';rhp=100;cool=1.1}
   }else if(mode==='caído'){
    if(remaining<=0){p.set(-8.24,.17,2.38);reset();stamina=100;myFall=0}
   }else if(fighting||chase){
@@ -264,7 +294,7 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
       const defended=block>.55&&facing>.24&&stamina>=10
       const force=defended?.34:1
       if(defended)stamina=Math.max(0,stamina-12)
-      hit=defended?.09:.27;hp=Math.max(0,hp-(defended?3:25))
+      hit=defended?.09:.27;hp=Math.max(0,hp-(defended?3:urbe?17:25))
       fx.trigger(r,p,force,input.pad);sound(defended?'block':'hit',0,force)
       if(!hp){
        const lostLoot=s.bolsa>0,caida=perder(s,Math.random,urbe?.piezas),{o,dinero}=caida;caza=false;sync();urbe?.cae(caida);mode='caído';remaining=2.3
@@ -278,7 +308,7 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
     else if(distance(r,dest)>1.01)speed=chase||urbe&&d>2.6?1.75:Math.min(1.09,.65+(d-1)*.52)
     else if(cool>.35&&swing<=0){relative=Math.sin(clock*1.63)>0?1.57:-1.57;speed=.38}
    }
-  }else if(mode==='reto'&&Math.hypot(r.x-2.19,r.z-2.19)>.18){
+  }else if(mode==='reto'&&!derrotado&&Math.hypot(r.x-2.19,r.z-2.19)>.18){
    const casa=V(2.19,0,2.19),falta=distance(r,casa)
    // Lejos y sin nadie que le vea, vuelve directamente a su sitio.
    if(urbe&&falta>12&&d>30)r.set(2.19,.17,2.19)
@@ -299,7 +329,7 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
    else lleva(r.x+Math.sign(r.x-p.x)*stun*dt*2.9,r.z)
   }
   if(urbe)r.y=urbe.altura(r.x,r.z)
-  const down=mode==='suelo'||mode==='huida'&&remaining>.88
+  const down=mode==='suelo'||derrotado||mode==='huida'&&remaining>.88
   const old=enemyFall,was=myFall
   enemyFall=clamp(enemyFall+dt*(down?2.45:-1.49));myFall=clamp(myFall+dt*(mode==='caído'&&remaining>.71?2.36:-1.6))
   if(old<.81&&enemyFall>=.81||was<.81&&myFall>=.81)sound('fall',down?r.x-p.x:0)
@@ -348,7 +378,7 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
  function marker(camera){
   weapons.marker(camera)
   const home=!urbe&&(mode==='huida'||near()||mode==='caído')
-  point.copy(home?caja.position:r);point.y+=home?1.72:mode==='suelo'?.65:2.37;point.project(camera)
+  point.copy(home?caja.position:r);point.y+=home?1.72:mode==='suelo'||derrotado?.65:2.37;point.project(camera)
   // En perspectiva, lo que queda detrás se proyecta invertido.
   if(point.z>1){point.x=point.x<0?2:-2;point.y=0}
   const el=$('marker'),x=(point.x+1)*innerWidth/2,y=(1-point.y)*innerHeight/2
@@ -360,14 +390,14 @@ export function partida(api,nico,dario,keys,redraw,urbana=false){
  function accion(){
   if(!urbe||mode==='caído')return ''
   if(mode==='suelo')return distance(p,r)<2.05?'Mantén para registrar a Darío':''
-  if(near())return urbe.lleva?'Guardar el paquete':mode==='huida'?'Guardar el botín':'Caja fuerte'
+  if(near())return urbe.lleva?'Guardar el paquete':lleno()?'Guardar el botín':'Caja fuerte'
   return urbe.cerca?'Mantén para coger el paquete':''
  }
  const ciudad=u=>{urbe=u}
  const carga=v=>{s.paquete=v;sync()}
  function persigue(x,z){
-  if(mode!=='reto'||near())return false
-  r.set(x,urbe.altura(x,z),z);mode='duelo';caza=true;cool=.6;rhp=100;wind=stun=atasco=ready=0;return true
+  if(mode!=='reto'||near()||derrotado||tregua>0)return false
+  r.set(x,urbe.altura(x,z),z);mode='duelo';caza=true;persecucion=0;cool=.6;rhp=100;wind=stun=atasco=ready=0;return true
  }
- return {ciudad,carga,persigue,get accion(){return accion()},get progreso(){return Math.min(100,hold/1.12*100)},get cazado(){return caza&&mode==='duelo'||mode==='huida'&&remaining<=0},get enCasa(){return near()},get modo(){return mode},get bienes(){return s},controls,update,keydown,marker,prepare,fx,get arma(){return weapons.index},get tiro(){return weapons.lift},get focus(){return mode==='duelo'?r:null},get crowd(){return (mode==='duelo'||mode==='suelo')&&(!urbe||Math.abs(r.x)<14&&Math.abs(r.z)<6)?r:null},get menu(){return !!menu},get blocked(){return mode==='caído'||hold>0}}
+ return {ciudad,carga,persigue,get accion(){return accion()},get progreso(){return Math.min(100,hold/1.12*100)},get cazado(){return caza&&mode==='duelo'},get derrotado(){return derrotado},get blanco(){return !!urbe&&!derrotado&&mode!=='caído'},get vida(){return rhp},get enCasa(){return near()},get modo(){return mode},get bienes(){return s},controls,update,keydown,marker,prepare,fx,get arma(){return weapons.index},get tiro(){return weapons.lift},get focus(){return mode==='duelo'?r:null},get crowd(){return (mode==='duelo'||mode==='suelo')&&(!urbe||Math.abs(r.x)<14&&Math.abs(r.z)<6)?r:null},get menu(){return !!menu},get blocked(){return mode==='caído'||hold>0}}
 }

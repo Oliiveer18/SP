@@ -58,7 +58,9 @@ Pendiente para mapas muy grandes: guardar qué ha cambiado en cada sector, y vec
 Se juega en `?mapa=ciudad`. Vega avisa de un paquete, Oli va a por él, vuelve al Taller Sur y Rafa lo guarda.
 
 - **Seis sitios** en La 13, Neón Sur, Centro y El Puerto. El pago sube con la distancia, el riesgo de la zona y la racha (hasta +50 %). Llegar dentro del plazo da un 25 % más.
-- **Darío** sale a por el paquete a partir del segundo encargo. Se le puede dejar atrás corriendo, tumbar o registrar. El taller es zona segura.
+- **Darío** sale a por el paquete en uno de cada dos encargos, nunca en el primero. Se le puede dejar atrás corriendo (a 30 m, o a los 40 s, se rinde), tumbar o registrar. El taller es zona segura.
+- **Tumbado no revive a tu lado.** Se queda en el suelo hasta que te alejas 30 m y después deja 90 s de tregua. Registrarlo ya no provoca una persecución. Conserva el daño si lo pierdes de vista.
+- Con el dedo o el mando, la mira se acerca sola a Darío y el cargador vacío se recarga solo. Con ratón no hay ayuda.
 - **Al caer** se pierde el paquete, el 30 % del efectivo encima y las piezas de la tabla de riesgo según dónde caiga. Lo guardado no se toca y se recuerda al cerrar el juego.
 - Con el paquete encima no se puede viajar por el mapa.
 

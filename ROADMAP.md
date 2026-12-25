@@ -21,6 +21,8 @@ No visto en navegador: el usuario comprueba en su iPhone con `?mapa=ciudad&prueb
 
 **25 dic · Vuelta corta jugable** en `?mapa=ciudad`, descrita en [JUEGO.md](JUEGO.md). Comprobada con una simulación, no en pantalla.
 
+**25 dic · Primera prueba del usuario:** Darío no moría, revivía y perseguía sin parar. Causa: al registrarlo pasaba a un estado de persecución eterna e invulnerable que además se guardaba. Corregido, junto con la puntería táctil y la recarga. Reglas en [JUEGO.md](JUEGO.md). Falta que el usuario lo confirme.
+
 **24 dic · Prueba en iPhone pendiente de resultado.** Nico y Oli integrados y con la luz del barrio. El usuario prioriza el rendimiento en su móvil, no en su Mac, y no quiere resolución automática. Abrir la práctica con `?prueba`: juega sola con ambos y muestra un informe para copiar. Con esos datos decidir la siguiente optimización.
 
 ## Historial del taller

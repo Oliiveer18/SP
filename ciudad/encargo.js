@@ -40,14 +40,16 @@ export function encargo({ciudad,game,api,scene,player,rival,keys,sitios,origen,f
  const urbe={
   libre:ciudad.libre,altura:(x,z)=>ciudad.altura(x,z)??(z<.66?.181:.17),
   get lleva(){return lleva()},
+  // En los encargos tranquilos Darío no ataca si no le disparas.
+  get calma(){return lleva()&&e.hechos%2===0},
   get cerca(){return e.fase==='ir'&&!!colocada&&d2(donde.x,donde.z)<1.7},
   get piezas(){return RIESGO[ciudad.zona()]?.[1]??1},
   coge(){
    if(!e.coge())return
    sound('safe');game.carga(e.valor);bolsa.visible=false
-   // El primer encargo es para aprender. Después Darío sale a por ti.
-   emboscada=e.hechos?2.5+Math.random()*3:0
-   di('VEGA · RADIO 91.3',e.hechos?'Lo tienes. Ojo, Darío anda cerca y lo quiere.':'Lo tienes. Llévaselo a Rafa, al Taller Sur.')
+   // El primer encargo es para aprender. Después Darío sale en uno sí y uno no.
+   emboscada=e.hechos%2?2.5+Math.random()*3:0
+   di('VEGA · RADIO 91.3',e.hechos%2?'Lo tienes. Ojo, Darío anda cerca y lo quiere.':'Lo tienes. Llévaselo a Rafa, al Taller Sur.')
   },
   entrega(){
    const r=e.entrega();if(!r)return 0
@@ -59,6 +61,9 @@ export function encargo({ciudad,game,api,scene,player,rival,keys,sitios,origen,f
    const p=e.cae();emboscada=0
    di('HAS CAÍDO',(p?`Darío se queda el paquete de ${p} $. `:'')+`Pierdes ${dinero} $`+(lista.length?' y '+lista.map(o=>o.nombre).join(', '):'')+'. Lo guardado sigue a salvo.',8)
   },
+  tumbado(){di('DARÍO','Está en el suelo y no se va a levantar. Puedes registrarlo o seguir tu camino.',6)},
+  registrado(o){di('TE LLEVAS',`${o.nombre} y 240 $. Guárdalo en el taller. Si caes, lo pierdes.`,6)},
+  botin(o){di('RAFA · TALLER SUR',`Guardado: ${o.nombre} y 240 $.`)},
   perdido(){di('VEGA · RADIO 91.3','Le has dejado atrás. Sigue.',4)}
  }
  ciudad.veto=()=>lleva()?'Con el paquete encima no puedes viajar por el mapa':game.cazado?'Darío te persigue':''
@@ -100,7 +105,7 @@ export function encargo({ciudad,game,api,scene,player,rival,keys,sitios,origen,f
    if(accion){pon(boton,accion);boton.style.setProperty('--p',game.progreso+'%')}else suelta()
    const r=rival.position,cazado=game.cazado,cerca=d2(r.x,r.z)
    rival.visible=cerca<62
-   document.documentElement.classList.toggle('rival',cerca<26&&!game.enCasa&&(cazado||cerca<9))
+   document.documentElement.classList.toggle('rival',cerca<26&&!game.derrotado&&(cazado||cerca<9))
    ciudad.metas=[...(ir||vuelve?[{x:donde.x,z:donde.z,c:ir?'#ffc46b':'#7fe3b4'}]:[]),...(cazado?[{x:r.x,z:r.z,c:'#ff4a2a'}]:[])]
   },
   marca(camara){

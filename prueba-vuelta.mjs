@@ -1,6 +1,7 @@
 // Juega la vuelta corta completa sin gráficos: la partida, los encargos y la ciudad son los de verdad.
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import {camaraHombro} from './camara-hombro.js'
 import {build} from 'esbuild'
 import {readFileSync,rmSync} from 'node:fs'
 import {mundo} from './ciudad/mundo.js'
@@ -17,9 +18,10 @@ Object.assign(globalThis,{innerWidth:812,innerHeight:375,localStorage:{getItem:k
 // Lo que solo es animación o dibujo se sustituye; las reglas no.
 globalThis.DISPARO=0
 const nada={arsenal:`export const arsenal=()=>({controls(){},pose(){},marker(){},index:1,shot:(f,d,v,e,a)=>{const x=globalThis.DISPARO;globalThis.DISPARO=0;return v&&e&&d<a?x:0}})`,transicion:'export const transicion=()=>()=>{}','espacio-corporal':'export const separarLibres=()=>{}',gestos:'export const gesto=()=>{};export const impacto=()=>({trigger(){},tick(){},freeze:0,shake:{}})'}
-await build({stdin:{contents:"export {partida} from './partida.js';export {encargo} from './ciudad/encargo.js'",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',external:['three'],outfile:'_vuelta.mjs',logLevel:'error',
+const temporal=`_vuelta${process.pid}.mjs`
+await build({stdin:{contents:"export {partida} from './partida.js';export {encargo} from './ciudad/encargo.js'",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',external:['three'],outfile:temporal,logLevel:'error',
  plugins:[{name:'sin-dibujo',setup(b){b.onLoad({filter:/(arsenal|transicion|espacio-corporal|gestos)\.js$/},a=>({contents:nada[a.path.match(/([\w-]+)\.js$/)[1]]}))}}]})
-const {partida,encargo}=await import('./_vuelta.mjs').finally(()=>rmSync('_vuelta.mjs'))
+const {partida,encargo}=await import('./'+temporal).finally(()=>rmSync(temporal))
 // Suelo y choques reales de los archivos de la ciudad y de la esquina.
 const indice=JSON.parse(readFileSync('ciudad/indice.json','utf8')),[OX,OZ]=indice.origen
 const m=mundo({indice,cargar:async(i,j)=>JSON.parse(readFileSync(`ciudad/sectores/${i}_${j}.json`,'utf8'))})
@@ -81,7 +83,7 @@ async function anda(j,x,z,hasta=()=>false){
   assert(j.game.bienes.banco>=banco+lleva,'No se guarda');assert.equal(j.game.bienes.paquete,0);banco=j.game.bienes.banco;tiempos.push(t)
   if(n%3===2)await carga(p.x,p.z)
  }
- assert(tiempos.length>=8,'Solo se completan '+tiempos.length);assert(cazas>=8,'Darío solo persigue '+cazas+' veces')
+ assert(tiempos.length>=8,'Solo se completan '+tiempos.length);assert(cazas>=4&&cazas<=8,'Darío persigue '+cazas+' de 12 veces')
  assert(atravesados<vistos*.01,`Darío atraviesa paredes ${atravesados}/${vistos}`)
  const media=tiempos.reduce((a,b)=>a+b)/tiempos.length;assert(media>25&&media<150,'Vuelta de '+media)
  assert.equal(JSON.parse(memoria['santaPalma.la13.ciudad.1']).banco,banco,'No recuerda lo guardado')
@@ -103,6 +105,44 @@ for(const defiende of [false,true]){
   const quedan=s.objetos.filter(o=>o.lugar==='puesto').length,toca={la13:1,centro:0,neon:2,puerto:2}[riesgo];assert.equal(piezas-quedan,Math.min(piezas,toca),'Piezas en '+riesgo)
   for(let i=0;i<120;i++)paso(j);assert(j.game.enCasa,'No reaparece en el taller')}
  console.log(defiende?`Defenderse: Darío cae en ${t.toFixed(0)} s y el paquete sigue contigo`:`Quedarse quieto: Oli cae en ${t.toFixed(0)} s, pierde el paquete y 240 $, conserva ${s.banco} $`)
+}
+// Tumbado no revive, se puede registrar, no persigue y no se cura al perderte. El botín se guarda en el taller.
+{
+ const j=monta(),p=j.oli.root.position,r=j.dario.root.position,s=j.game.bienes;for(const o of s.objetos)if(o.lugar==='botín')o.lugar='rival'
+ const quieto=(n,usa)=>{for(let i=0;i<n/dt;i++)paso(j,usa)},dispara=()=>{globalThis.DISPARO=36;paso(j);globalThis.DISPARO=0}
+ await carga(p.x,p.z);p.set(0,.17,2.3);r.set(2.19,.17,2.19);quieto(.2);dispara();assert.equal(j.game.vida,64)
+ // Entrar en el taller no le cura, y desde dentro también se le puede dar.
+ p.set(-8.7,.17,2.3);quieto(.2);assert(j.game.vida<70,'Se cura al entrar en el taller');dispara();assert(j.game.vida<35,'Es invulnerable desde el taller')
+ p.set(r.x-1.2,.17,r.z);dispara();assert(j.game.derrotado&&j.game.modo==='suelo')
+ const x=r.x,z=r.z;quieto(60);assert(j.game.derrotado,'Revive a tu lado');assert(r.x===x&&r.z===z);assert(!j.game.cazado)
+ const vida=j.game.bienes.banco;j.keys.add('KeyE')
+ for(let i=0;i<60&&!j.game.menu;i++){j.trabajo.actualizar(dt);const q={using:true,libre:true,look:null,cursor:null};j.game.prepare(dt,q,dir,0,0);j.game.update(dt,q,[],0)}
+ assert(j.game.menu,'No se puede registrar');j.game.keydown({code:'Enter'});j.keys.clear();assert(!j.game.menu&&s.objetos.some(o=>o.lugar==='botín'))
+ quieto(20);assert(!j.game.cazado&&j.game.derrotado,'Persigue después de registrarlo')
+ // Lejos vuelve a su esquina, con una tregua larga.
+ await carga(45,-45);p.set(45,.17,-45);quieto(.2);assert(!j.game.derrotado&&Math.abs(r.x-2.19)<.01);assert(!j.game.persigue(40,-40),'No respeta la tregua');quieto(60);assert(!j.game.cazado)
+ // Con botín encima se le puede tumbar otra vez. Antes era invulnerable y no paraba nunca.
+ quieto(35);r.set(p.x+2,.17,p.z);quieto(.1);for(let i=0;i<3;i++)dispara();assert(j.game.derrotado,'Invulnerable con botín encima')
+ await carga(-8.7,2.3);p.set(-8.7,.17,2.3);paso(j);assert.equal(j.game.accion,'Guardar el botín');j.game.keydown({code:'KeyE'});j.game.controls(dt,null,true)
+ assert(!s.objetos.some(o=>o.lugar==='botín')&&s.banco===vida+240)
+ console.log('Darío tumbado: no revive en 80 s, se registra, respeta la tregua y vuelve a caer con botín encima')
+}
+// Puntería en el móvil: rival andando de lado y dedo desviado hasta 6 grados.
+{
+ Object.assign(globalThis,{matchMedia:()=>({matches:true}),addEventListener(){}});document.addEventListener=()=>{};Object.defineProperty(Nodo.prototype,'firstChild',{get(){return this.children[0]??new Nodo()}})
+ const res=[]
+ for(const ciudad of [false,true]){
+  let dado=0,total=0
+  for(const lejos of [5,10,18])for(const desvio of [-.1,-.05,.05,.1]){
+   const rival=new T.Vector3(0,.17,-lejos),player=new T.Group();player.position.set(0,.17,0);const keys=new Set(),scene=new T.Scene();scene.fog=new T.Fog(0,1,9)
+   const canvas=new Nodo();canvas.width=812;canvas.height=375
+   const h=camaraHombro({canvas,scene,keys,press(){},postura(){},player,rival,vecinos:[],m:{},sombra:{},...(ciudad?{obstaculos:()=>[]}:{})});if(!ciudad){player.position.x=rival.x=5;player.position.z=60;rival.z=60-lejos}
+   h.mira(desvio);h.encuadra(dt,new T.Vector3(),false)
+   for(let i=0;i<45;i++){rival.x+=1.75*dt;const input={fire:true,auto:true};h.entrada(input,null,dt,{arma:2,blocked:false,tiro:0,blanco:true});h.encuadra(dt,new T.Vector3(),false);if(i>8){total++;dado+=input.cursor.hit}}
+  }
+  res.push(Math.round(dado/total*100))
+ }
+ console.log(`Puntería con el dedo: ${res[0]} % antes, ${res[1]} % ahora`);assert(res[1]>=85,'La ayuda no acierta')
 }
 // Pago creciente con distancia, riesgo y racha.
 assert(pago(100,'neon')>pago(100,'la13')&&pago(200,'la13')>pago(100,'la13')&&pago(100,'la13',9)===pago(100,'la13',5)&&pago(100,'la13',5)>pago(100,'la13'))

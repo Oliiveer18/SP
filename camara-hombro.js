@@ -102,6 +102,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
  const mando={x:0,z:0,run:false,aim:false,mouse:null,click:null,start(){document.documentElement.classList.add('started')},
   clear(){dedo=vista=null;soltar();palanca.className='';Object.assign(mando,{x:0,z:0,run:false,aim:false});for(const k of ['KeyJ','Space','KeyK'])keys.delete(k)}}
  // giro 0 mira hacia el fondo. Empieza de cara a Darío.
+ let conDedo=matchMedia('(pointer:coarse)').matches
  let giro=Math.atan2(rival.x-player.position.x,rival.z-player.position.z)+Math.PI,alza=.13,apunta=0,corre=0,tiempoTiro=0,arma=1,dedo,vista,fijo=false,lejos=3,alto=0,conMando=false,reloj=0,primera=true,anterior=0
  function mirar(dx,dy,k){const s=k*(1-.45*apunta)*(cursor.hit&&apunta>.5?.65:1);giro-=dx*s;alza=limita(alza+dy*s,-.42,.85)}
  function gatillo(si){
@@ -115,6 +116,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
  let arrastre=false
  canvas.addEventListener('pointerdown',e=>{
   mando.start();ayuda.style.opacity=0
+  conDedo=e.pointerType!=='mouse'
   if(e.pointerType==='mouse'){
    const captado=document.pointerLockElement===canvas
    if(!captado&&canvas.requestPointerLock){try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}
@@ -161,13 +163,26 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
  }
  addEventListener('blur',()=>mando.clear())
  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==canvas){mando.aim=fijo;gatillo(false)}})
+ // Al disparar o apuntar cerca del rival, la mira se va suavemente hacia él. Solo con dedo o mando.
+ function iman(dt){
+  if(!estrecho||!(conDedo||conMando)||!perseguido)return
+  const x=rival.x-camera.position.x,y=rival.y+1.15-camera.position.y,z=rival.z-camera.position.z,l=Math.hypot(x,z)
+  if(l>26||l<.8)return
+  const a=Math.atan2(-x,-z)-giro,da=Math.atan2(Math.sin(a),Math.cos(a)),db=-Math.atan2(y,l)+camera.rotation.x
+  if(Math.abs(da)>Math.max(.22,1.3/l)||Math.abs(db)>.4)return
+  q.set(rival.x,rival.y+1.15,rival.z);if(libre(camera.position,q,0,obstaculos())<1)return
+  const k=1-Math.exp(-dt*7);giro+=da*k;alza=limita(alza+db*k,-.42,.85)
+ }
+ let perseguido=false
  // Rayo desde el centro de la pantalla. Empieza a la altura del personaje para no apuntar hacia atrás.
  const d=new T.Vector3(),o=new T.Vector3(),q=new T.Vector3(),cursor={point:new T.Vector3(),x:0,y:0,hit:false,yaw:0}
  function mira(){
   camera.updateMatrixWorld();camera.getWorldDirection(d);o.copy(camera.position)
   const p=player.position,previo=Math.max(0,(p.x-o.x)*d.x+(p.y+1.3-o.y)*d.y+(p.z-o.z)*d.z)+.35
   o.addScaledVector(d,previo)
-  const blanco=toca(o,d,rival);q.copy(o).addScaledVector(d,24)
+  // Con el dedo o el mando, en la ciudad se perdona más cuanto más lejos está.
+  const ayudado=estrecho&&(conDedo||conMando),lejosDe=Math.hypot(rival.x-p.x,rival.z-p.z)
+  const blanco=toca(o,d,rival,ayudado?.4+Math.min(.6,lejosDe*.04):.36,ayudado?2.3:1.95);q.copy(o).addScaledVector(d,24)
   let t=24*libre(o,q,0,obstaculos());if(d.y<-.001)t=Math.min(t,(p.y-o.y)/d.y)
   cursor.hit=blanco<=t;cursor.point.copy(o).addScaledVector(d,Math.max(1.2,Math.min(t,blanco)))
   cursor.x=innerWidth/2;cursor.y=innerHeight/2;cursor.yaw=Math.atan2(cursor.point.x-p.x,cursor.point.z-p.z)
@@ -214,7 +229,7 @@ export function camaraHombro({canvas,scene,keys,press,postura,player,rival,vecin
    if(arma&&(input.fire||input.auto))tiempoTiro=.55
    const usa=libre&&arma&&(input.aim||input.fire||input.auto||tiempoTiro>0)
    input.libre=true
-   if(usa)input.cursor=mira()
+   perseguido=!!estado.blanco;if(usa){iman(dt);input.cursor=mira()}
    apunta=T.MathUtils.damp(apunta,libre&&arma&&input.aim?1:0,13,dt)
    punto.className=(usa?'apunta ':'')+(usa&&cursor.hit?'blanco ':'')+(estado.tiro>.4?'tiro':'')
   },
